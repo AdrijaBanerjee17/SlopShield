@@ -98,8 +98,153 @@ The app will open automatically at **http://localhost:8501**. Press `Ctrl + C` i
 
 ---
 
+## Stage 2 — ML Detection Engine (Dataset + Model)
+
+SlopShield Stage 2 connects a real, trained text classifier to the frontend. All ML code lives under `ml/` and is **completely separate from the Streamlit UI** (`app.py`, `components/`, `pages_ui/`, `styles/`). No existing UI file was modified or deleted, and the design system is untouched.
+
+### 1. Dataset source & licence (genuine, public)
+
+- **Dataset:** Human ChatGPT Comparison Corpus (**HC3**)
+- **Author:** Hello-SimpleAI (researchers from 6 universities/companies)
+- **Home:** https://github.com/Hello-SimpleAI/chatgpt-comparison-detection
+- **Data files:** https://huggingface.co/datasets/Hello-SimpleAI/HC3
+- **Paper:** Guo et al., "How Close is ChatGPT to Human Experts? Comparison Corpus, Evaluation, and Detection," arXiv:2301.07597
+- **Licence:** CC-BY-SA 4.0 (per the HuggingFace dataset card; if any source dataset carries a stricter licence, the corpus follows the stricter one — see the repo's "Dataset Copyright" note)
+- **Content:** human-written vs. ChatGPT-generated answers to questions across English domains (finance, medicine, open_qa, reddit_eli5). ~83.7k answer rows loaded; ~77.7k after cleaning across ~22.6k unique questions.
+
+The four English domain JSONL files were downloaded directly from HuggingFace (`finance.jsonl`, `medicine.jsonl`, `open_qa.jsonl`, `reddit_eli5.jsonl`) into `ml_dataset_tmp/`. Raw downloads are **not** committed (see `.gitignore` additions).
+
+### 2. Data cleaning, balance & leakage prevention (`ml/data.py`)
+
+- **Missing values:** rows with blank/missing `text`, `label`, or `question` are dropped.
+- **Duplicates:** exact duplicate answer texts removed (6,029 removed).
+- **Text cleaning:** whitespace normalisation (`" ".join(text.split())`), lowercasing handled by the TF-IDF vectoriser.
+- **Class balance (actual, not fabricated):** after cleaning the full set is ~67% human-written / ~33% AI-generated. The imbalance is real and is handled in training via `class_weight="balanced"` (Logistic Regression / Linear SVM) and class priors (Naive Bayes); evaluation reports per-class metrics and macro-averages.
+- **Data-leakage guard:** every answer is keyed to its source `question`. Splits are performed **at the question level**, so all answers to a given question land in exactly one split — no question appears in more than one of train / validation / test. Verified overlap = 0 for all split pairs.
+
+Split (70/15/15), stratified implicitly because every question contributes both a human and an AI answer:
+
+| Split | Rows | Human | AI | AI share |
+|-------|------|-------|----|----------|
+| Train | 54,360 | 36,620 | 17,740 | 32.6% |
+| Val | 11,693 | 7,852 | 3,841 | 32.8% |
+| Test | 11,665 | 7,843 | 3,822 | 32.8% |
+
+Cleaned splits are saved to `ml/data/processed/{train,val,test}.csv`.
+
+
+---
+
 ## Roadmap
 
 - [x] **Stage 1 — Frontend Experience**: Unified design system, bespoke visuals, navigation, Homepage, Text Analyzer workspace, About page, and honest empty states.
 - [ ] **Stage 2 — ML Detection Engine**: Connect trained NLP/ML models to power real AI probability gauges and slop indicator breakdowns.
 - [ ] **Stage 3 — History & Reports**: Optional session comparisons and exportable reports.
+
+---
+
+### 3. Models compared (`ml/train.py`)
+
+All models use the same TF-IDF vectoriser (`stop_words="english"`, `ngram_range=(1,2)`, `min_df=2`, `max_df=0.95`, `max_features=60,000`, `sublinear_tf=True`):
+
+1. **TF-IDF + Logistic Regression** (`class_weight="balanced"`, `solver="liblinear"`)
+2. **TF-IDF + Linear SVM** (`LinearSVC`, `class_weight="balanced"`)
+3. **TF-IDF + Multinomial Naive Bayes** (`alpha=1.0`)
+
+### 4. Actual evaluation results (not fabricated)
+
+**Validation set comparison:**
+
+| Model | Accuracy | Prec (H) | Rec (H) | F1 (H) | Prec (AI) | Rec (AI) | F1 (AI) | F1 macro | ROC-AUC |
+|-------|----------|----------|---------|--------|-----------|----------|---------|----------|---------|
+| Logistic Regression | 0.9584 | 0.9735 | 0.9643 | 0.9689 | 0.9285 | 0.9464 | 0.9373 | 0.9531 | 0.9920 |
+| **Linear SVM** | **0.9669** | **0.9764** | **0.9743** | **0.9753** | **0.9476** | **0.9518** | **0.9497** | **0.9625** | **0.9945** |
+| Multinomial NB | 0.8890 | 0.8659 | 0.9876 | 0.9228 | 0.9646 | 0.6873 | 0.8027 | 0.8627 | 0.9666 |
+
+H = human-written (class 0), AI = AI-generated (class 1, positive class).
+Validation confusion matrices (rows = true [H, AI], cols = predicted [H, AI]):
+- Logistic Regression: `[[7572, 280], [206, 3635]]`
+- Linear SVM: `[[7650, 202], [185, 3656]]`
+- Multinomial NB: `[[7755, 97], [1201, 2640]]`
+
+**Best model: Linear SVM** (selected on validation macro F1 = 0.9625).
+
+**Linear SVM on held-out test set:**
+
+| Metric | Value |
+|--------|-------|
+| Accuracy | 0.9674 |
+| Precision (human) | 0.9765 |
+| Recall (human) | 0.9750 |
+| F1 (human) | 0.9758 |
+| Precision (AI) | 0.9489 |
+| Recall (AI) | 0.9519 |
+| F1 (AI) | 0.9504 |
+| Precision macro | 0.9627 |
+| Recall macro | 0.9634 |
+| F1 macro | 0.9631 |
+| ROC-AUC | 0.9951 |
+| Confusion matrix (true [H,AI] × pred [H,AI]) | `[[7647, 196], [184, 3638]]` |
+
+### 5. Artifacts saved (`ml/models/`)
+
+- `vectorizer.joblib` — fitted TF-IDF vectoriser
+- `best_model.joblib` — trained Linear SVM classifier
+
+Both serialised with `joblib`.
+
+### 6. Reusable prediction & preprocessing (`ml/predict.py`)
+
+- `load_artifacts()` — load vectorizer + best model (cached in memory)
+- `preprocess_text(text)` — whitespace-normalisation matching training
+- `predict(text)` — returns `Prediction(label, label_name, confidence, ai_probability, model)`; raises `ValueError` on empty/blank input
+- `predict_batch(texts)` — batch inference; empty entries yield `None`
+
+Verified behaviours: model loading from disk, single-text inference, empty-input handling (raises/returns gracefully), and long/repetitive-text inference.
+
+### 7. Limitations
+
+- **Single generator, single vintage:** HC3 contains ChatGPT outputs only (2022/2023 vintage). Performance on newer models (GPT-4, Claude, etc.) or paraphrased/AI-human hybrid text is untested and likely lower.
+- **Domain scope:** English Q&A domains (finance, medicine, open_qa, reddit_eli5). General web copy, emails, creative writing, code, and non-English text are out of distribution.
+- **Class imbalance:** ~2:1 human-to-AI ratio; metrics are reported per-class and macro-averaged to avoid accuracy illusion, but recall for the minority AI class remains the harder operating point.
+- **Answer-only signal:** the model classifies the answer text alone; the source question is used only for leakage-safe splitting, not as input.
+- **Not a plagiarism detector:** this estimates likelihood of AI generation, not originality or factual correctness.
+- **Binary only:** produces human vs. AI label, not a multi-way "slop vs. quality" score (linguistic slop indicators remain a planned Stage 3 feature).
+
+### 8. Training instructions
+
+1. Create/activate a virtual environment and install dependencies:
+   ```bash
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1        # Windows
+   pip install -r requirements.txt
+   ```
+2. Download the raw HC3 English domain files:
+   ```bash
+   python ml_dataset_tmp/download.py
+   ```
+   (writes `finance.jsonl`, `medicine.jsonl`, `open_qa.jsonl`, `reddit_eli5.jsonl` to `ml_dataset_tmp/`)
+3. Build cleaned train/val/test splits:
+   ```bash
+   python ml/data.py
+   ```
+   (saves CSVs to `ml/data/processed/` and prints the dataset report)
+4. Train, compare, select and save the best model:
+   ```bash
+   python ml/train.py
+   ```
+   (prints validation comparison + test-set metrics; saves `ml/models/vectorizer.joblib` and `ml/models/best_model.joblib`)
+5. Smoke-test inference:
+   ```bash
+   python ml/predict.py
+   ```
+
+### 9. Running the app
+
+The Streamlit UI is unchanged from Stage 1:
+```bash
+python -m streamlit run app.py
+```
+ML inference is not yet wired into the analyzer UI (that connection is planned for the next step); the analyzer page still shows honest empty/pending-ML states.
+
+
