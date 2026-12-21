@@ -19,7 +19,6 @@ import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
 from sklearn.base import BaseEstimator
-
 ROOT = Path(__file__).resolve().parent.parent
 MODEL_DIR = ROOT / "ml" / "models"
 VECTORIZER_PATH = MODEL_DIR / "vectorizer.joblib"
@@ -130,6 +129,89 @@ def predict_batch(texts: Sequence[str],
         except ValueError:
             results.append(None)
     return results
+
+
+def explain_prediction(text: str,
+                       model_dir: Path = MODEL_DIR,
+                       top_k: int = 8):
+    """Explain a single text prediction using feature contributions.
+
+    Wraps ml/explainability.explain_text and returns the same Explanation
+    dataclass, so callers get per-text top AI-pushing and human-pushing
+    features plus global top features from the trained model.
+
+    Raises ValueError on empty/blank input.
+    """
+    from ml.explainability import explain_text as _explain_text
+    return _explain_text(text, model_dir=model_dir, top_k=top_k)
+
+
+def reliability_flags(text: str) -> dict:
+    """Assess reliability factors for a text before prediction.
+
+    Returns a dict with flags and messages. Callers can use this to surface
+    appropriate cautions without blocking inference.
+    """
+    tokens = str(text).split()
+    n_words = len(tokens)
+    n_chars = len(str(text))
+
+    flags = []
+    messages = []
+
+    if n_words == 0:
+        flags.append("empty")
+        messages.append("No text provided — prediction not possible.")
+        return {
+            "reliable": False,
+            "flags": flags,
+            "messages": messages,
+            "n_words": n_words,
+            "n_chars": n_chars,
+        }
+
+    if n_words < 10:
+        flags.append("short_text")
+        messages.append(
+            f"Short text ({n_words} word(s)) — AI-authorship and slop signals "
+            "may be less reliable."
+        )
+
+    if n_words > 500:
+        flags.append("long_text")
+        messages.append(
+            f"Long text ({n_words} word(s)) — only the first portion may be "
+            "represented by the fixed-length TF-IDF vector."
+        )
+
+    # Repetition heuristic: high filler density may reduce reliability.
+    filler = {
+        "very", "really", "quite", "rather", "pretty", "somewhat", "fairly",
+        "extremely", "incredibly", "absolutely", "totally", "completely",
+        "basically", "essentially", "literally", "actually", "just",
+        "simply", "merely", "only",
+    }
+    low = [t.lower() for t in tokens]
+    filler_count = sum(1 for t in low if t in filler)
+    filler_ratio = filler_count / n_words if n_words else 0.0
+    if filler_ratio > 0.25:
+        flags.append("high_filler")
+        messages.append(
+            "High filler-word density — result should be treated as indicative."
+        )
+
+    reliable = not (
+        "empty" in flags or "short_text" in flags
+    )
+
+    return {
+        "reliable": reliable,
+        "flags": flags,
+        "messages": messages,
+        "n_words": n_words,
+        "n_chars": n_chars,
+        "filler_ratio": round(filler_ratio, 3),
+    }
 
 
 if __name__ == "__main__":

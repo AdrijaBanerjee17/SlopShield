@@ -4,11 +4,12 @@
 
 SlopShield is a modern, modular Streamlit web application designed to inspect writing quality and help distinguish thoughtful content from low-effort, repetitive AI slop.
 
-All three development stages are complete:
+All four development stages are complete:
 
 - **Stage 1 — Frontend Experience**: Unified design system, navigation, Homepage, Text Analyzer workspace, About page.
 - **Stage 2 — Dataset & ML Detection**: Genuine HC3 dataset, TF-IDF + Logistic Regression / Linear SVM / Multinomial Naive Bayes compared, best model (Linear SVM) saved with `joblib`, real evaluation metrics.
 - **Stage 3 — Slop Analysis Integration**: Independent rule-based slop analyzer, explainable Slop Score (0–100), integrated into the Text Analyzer UI alongside AI-authorship detection. AI authorship and writing quality are kept strictly separate — AI-generated text is never treated as automatically low quality.
+- **Stage 4 — Evaluation, Explainability & Reliability**: Genuine held-out test-set evaluation with per-class metrics, ROC-AUC, confusion matrix, and false-positive/false-negative analysis; model-based explainability showing which text features influence AI-authorship predictions; reliability flags for empty, short, long, and high-filler text.
 
 No fabricated scores or mock verdicts are generated anywhere in the application.
 
@@ -21,6 +22,8 @@ No fabricated scores or mock verdicts are generated anywhere in the application.
 - **Homepage**: Branded hero section, bespoke 3D artwork, core capabilities showcase, narrative split section, 3-step workflow, closing CTA.
 - **Text Analyzer Workspace**: Large text editor with deterministic live **Words**, **Characters**, **No Spaces**, **Paragraphs**, and **Sentences** counters; empty-input validation; short-text reliability notice; **Clear** action.
 - **AI Authorship Detection** (Stage 2 model): Real likelihood estimate for human-written vs. AI-generated text, shown as an authorship signal only — never a quality verdict.
+- **Explainability** (Stage 4): Model-based feature contributions showing which words push the AI-authorship score toward AI-generated or human-written, plus global top indicators from the trained TF-IDF + Linear SVM model.
+- **Reliability** (Stage 4): Automatic flags for empty, short, long, and high-filler text, with user-visible notices so results are never over-interpreted.
 - **Slop Analysis** (Stage 3): Explainable Slop Score (0–100) with four indicators (Repetitive Phrasing, Generic Filler Density, Structural Uniformity, Voice Originality), sentence-level insights, and improvement suggestions.
 - **About Page**: Mission overview, AI-Generated Content vs. AI Slop comparison, phased roadmap, modular architecture.
 
@@ -337,12 +340,93 @@ python -m unittest discover -s tests
 
 ---
 
+## Stage 4 — Evaluation, Explainability & Reliability
+
+Stage 4 evaluates the saved Stage 2 model on genuine held-out test data, adds model-based explainability, and strengthens reliability handling. No model retraining is performed — all results come from the existing saved artefacts.
+
+### 4.1 Test-Set Evaluation (`ml/evaluation.py`)
+
+The saved Linear SVM model is evaluated on the held-out test split (`ml/data/processed/test.csv`, 11,665 rows: 7,843 human, 3,822 AI). All metrics are computed from real data — nothing is fabricated.
+
+**Actual test-set results:**
+
+| Metric | Value |
+|--------|-------|
+| Accuracy | 0.9674 |
+| Precision (human) | 0.9765 |
+| Recall (human) | 0.9750 |
+| F1 (human) | 0.9758 |
+| Precision (AI) | 0.9489 |
+| Recall (AI) | 0.9519 |
+| F1 (AI) | 0.9504 |
+| Precision macro | 0.9627 |
+| Recall macro | 0.9634 |
+| F1 macro | 0.9631 |
+| ROC-AUC | 0.9951 |
+
+**Confusion matrix** (rows=true [H, AI], cols=pred [H, AI]):
+
+| | Pred Human | Pred AI |
+|---|---|---|
+| True Human | 7,647 | 196 |
+| True AI | 184 | 3,638 |
+
+**False positives** (human text flagged as AI): 10 examples, with model AI-scores ranging from ~0.51 to ~0.65 — these are borderline cases where human-written text uses formal or technical phrasing that overlaps with the training distribution of AI-generated answers.
+
+**False negatives** (AI text flagged as human): 10 examples, with model AI-scores ranging from ~0.34 to ~0.49 — these are AI-generated answers that happen to use simpler, more direct phrasing.
+
+Run the evaluation:
+
+```bash
+python ml/evaluation.py
+```
+
+### 4.2 Explainability (`ml/explainability.py`)
+
+The trained Linear SVM model assigns a coefficient to every TF-IDF feature. Features with positive coefficients push the prediction toward "AI-generated"; features with negative coefficients push toward "human-written". For any input text, the contribution of each feature is `coefficient × TF-IDF value`.
+
+The `explain_text()` function returns:
+- **Top AI-pushing features** — words in the input that most strongly indicate AI-generated authorship
+- **Top human-pushing features** — words that most strongly indicate human-written authorship
+- **Global top indicators** — the most influential features across the entire trained model
+
+Run the explainability smoke test:
+
+```bash
+python ml/explainability.py
+```
+
+### 4.3 Reliability (`ml/predict.py`)
+
+The `reliability_flags()` function assesses input text before prediction and returns flags and user-visible messages:
+
+| Condition | Flag | Message |
+|-----------|------|---------|
+| Empty input | `empty` | Prediction not possible; raises `ValueError` |
+| < 10 words | `short_text` | Signals may be less reliable |
+| > 500 words | `long_text` | Only the first portion is represented by the fixed-length TF-IDF vector |
+| > 25% filler words | `high_filler` | Result should be treated as indicative |
+
+These flags are displayed in the UI as reliability notices so results are never over-interpreted.
+
+### 4.4 Limitations
+
+- **Single generator, single vintage:** HC3 contains ChatGPT outputs only (2022/2023 vintage). Performance on newer models (GPT-4, Claude, etc.) or paraphrased/AI-human hybrid text is untested and likely lower.
+- **Domain scope:** English Q&A domains (finance, medicine, open_qa, reddit_eli5). General web copy, emails, creative writing, code, and non-English text are out of distribution.
+- **Class imbalance:** ~2:1 human-to-AI ratio; metrics are reported per-class and macro-averaged to avoid accuracy illusion, but recall for the minority AI class remains the harder operating point.
+- **Answer-only signal:** The model classifies the answer text alone; the source question is used only for leakage-safe splitting, not as input.
+- **Not a plagiarism detector:** This estimates likelihood of AI generation, not originality or factual correctness.
+- **Binary only:** Produces human vs. AI label, not a multi-way "slop vs. quality" score.
+- **Uncalibrated scores:** The LinearSVC model has no `predict_proba`; the AI score is a sigmoid-squashed decision value, presented as an estimate — not a calibrated probability.
+
+---
+
 ## Roadmap
 
 - [x] **Stage 1 — Frontend Experience**: Unified design system, bespoke visuals, navigation, Homepage, Text Analyzer workspace, About page, and honest empty states.
 - [x] **Stage 2 — Dataset & ML Detection**: Genuine HC3 dataset, cleaned and leakage-safe split; TF-IDF + Logistic Regression / Linear SVM / Multinomial Naive Bayes compared; best model (Linear SVM) saved with `joblib`; real metrics documented.
 - [x] **Stage 3 — Slop Analysis Integration**: Independent slop analyzer, explainable Slop Score, integrated into Text Analyzer UI; automated tests; authorship ≠ quality principle.
-- [ ] **Stage 4 — Evaluation, Explainability & Reliability**: Planned.
+- [x] **Stage 4 — Evaluation, Explainability & Reliability**: Genuine held-out test-set evaluation with per-class metrics, ROC-AUC, confusion matrix, false-positive/false-negative analysis; model-based explainability showing which text features influence AI-authorship predictions; reliability flags for empty, short, long, and high-filler text; automated tests.
 
 ---
 

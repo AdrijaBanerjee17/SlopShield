@@ -11,7 +11,7 @@ import streamlit as st
 from components.analysis_panel import render_analysis_panel
 from components.footer import render_footer
 from components.hero import render_hero
-from ml.predict import predict
+from ml.predict import explain_prediction, predict, reliability_flags
 from ml.slop_analyzer import analyze_slop
 from styles.theme import render_html
 from utils.text_metrics import compute_text_metrics
@@ -29,12 +29,16 @@ def _clear_analyzer() -> None:
     st.session_state["slop_result"] = None
     st.session_state["ai_error"] = None
     st.session_state["slop_error"] = None
+    st.session_state["explanation"] = None
+    st.session_state["reliability"] = None
 
 
 def _run_analysis(text: str) -> None:
-    """Run AI detection and slop analysis, storing results (or errors) in state."""
+    """Run AI detection, explainability, reliability, and slop analysis."""
     st.session_state["ai_result"] = None
     st.session_state["slop_result"] = None
+    st.session_state["explanation"] = None
+    st.session_state["reliability"] = None
     st.session_state["ai_error"] = None
     st.session_state["slop_error"] = None
 
@@ -43,6 +47,30 @@ def _run_analysis(text: str) -> None:
         st.session_state["ai_result"] = predict(text)
     except Exception as exc:  # model-loading or inference failure
         st.session_state["ai_error"] = str(exc)
+
+    # Explainability -- which text features influence the AI-authorship score.
+    try:
+        st.session_state["explanation"] = explain_prediction(text)
+    except Exception as exc:
+        st.session_state["ai_error"] = (
+            st.session_state.get("ai_error") or ""
+        ) + (
+            f"\nExplainability unavailable: {exc}"
+            if st.session_state.get("ai_error")
+            else f"Explainability unavailable: {exc}"
+        )
+
+    # Reliability flags -- short text, high filler, etc.
+    try:
+        st.session_state["reliability"] = reliability_flags(text)
+    except Exception as exc:
+        st.session_state["ai_error"] = (
+            st.session_state.get("ai_error") or ""
+        ) + (
+            f"\nReliability check unavailable: {exc}"
+            if st.session_state.get("ai_error")
+            else f"Reliability check unavailable: {exc}"
+        )
 
     # Writing-quality slop analysis (rule-based NLP) -- independent of AI.
     try:
@@ -67,6 +95,10 @@ def render_analyzer() -> None:
         st.session_state["ai_error"] = None
     if "slop_error" not in st.session_state:
         st.session_state["slop_error"] = None
+    if "explanation" not in st.session_state:
+        st.session_state["explanation"] = None
+    if "reliability" not in st.session_state:
+        st.session_state["reliability"] = None
 
     render_hero(
         eyebrow="SlopShield · Text Analyzer",
@@ -173,7 +205,17 @@ def render_analyzer() -> None:
 
             # Short-text reliability note
             submitted = st.session_state.get("submitted_text")
-            if submitted and metrics.words and metrics.words < SHORT_TEXT_WORD_THRESHOLD:
+            reliability = st.session_state.get("reliability")
+            if submitted and reliability and not reliability["reliable"]:
+                for msg in reliability["messages"]:
+                    render_html(
+                        f"""
+                        <div class="ss-warn-box" style="border-color: rgba(167, 139, 250, 0.34); background: rgba(139, 92, 246, 0.10); color: #ddd6fe;">
+                            <strong>Reliability notice:</strong> {msg}
+                        </div>
+                        """
+                    )
+            elif submitted and metrics.words and metrics.words < SHORT_TEXT_WORD_THRESHOLD:
                 render_html(
                     f"""
                     <div class="ss-warn-box" style="border-color: rgba(167, 139, 250, 0.34); background: rgba(139, 92, 246, 0.10); color: #ddd6fe;">
@@ -194,6 +236,8 @@ def render_analyzer() -> None:
                 slop_result=st.session_state.get("slop_result"),
                 ai_error=st.session_state.get("ai_error"),
                 slop_error=st.session_state.get("slop_error"),
+                explanation=st.session_state.get("explanation"),
+                reliability=st.session_state.get("reliability"),
             )
 
     render_footer()

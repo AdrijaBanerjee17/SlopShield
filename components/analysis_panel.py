@@ -96,6 +96,8 @@ def render_analysis_panel(
     slop_result=None,
     ai_error: str | None = None,
     slop_error: str | None = None,
+    explanation=None,
+    reliability: dict | None = None,
 ) -> None:
     """Render the dedicated results workspace.
 
@@ -178,6 +180,17 @@ def render_analysis_panel(
             """
         )
 
+    # ---------- Reliability warnings ------------
+    if reliability and not reliability.get("reliable", True):
+        for msg in reliability.get("messages", []):
+            render_html(
+                f"""
+                <div class="ss-warn-box" style="border-color: rgba(167, 139, 250, 0.34); background: rgba(139, 92, 246, 0.10); color: #ddd6fe;">
+                    <strong>Reliability notice:</strong> {escape(msg)}
+                </div>
+                """
+            )
+
     # ---------- Results state ----------
     preview = submitted_text.strip()
     if len(preview) > 260:
@@ -206,6 +219,41 @@ def render_analysis_panel(
         render_html(_gauge_html(ai_pct, "AI Likelihood Estimate", desc, _ai_colour(ai_result.ai_probability), "/100 estimate"))
     else:
         render_html(_gauge_html(0, "AI Likelihood Estimate", "AI detection unavailable", "#cbd5e1", "N/A"))
+
+    # ---------- Explainability ----------
+    if explanation is not None:
+        ai_items = "".join(
+            f'<li style="margin-bottom:0.3rem; font-size:0.84rem; color:#cbd8f0;">{escape(f.feature)} <span style="color:#8b5cf6; font-size:0.72rem;">(+{f.contribution:.3f})</span></li>'
+            for f in explanation.top_ai_features
+        )
+        human_items = "".join(
+            f'<li style="margin-bottom:0.3rem; font-size:0.84rem; color:#cbd8f0;">{escape(f.feature)} <span style="color:#38bdf8; font-size:0.72rem;">({f.contribution:.3f})</span></li>'
+            for f in explanation.top_human_features
+        )
+        render_html(
+            f"""
+            <div class="ss-subsection-label">Explainability — Feature Contributions</div>
+            <div class="ss-grid-2">
+                <div class="ss-glass-card">
+                    <h4 class="ss-card-h3" style="font-size:0.9rem;">Pushes toward AI-generated</h4>
+                    <ul style="margin:0.4rem 0 0 1.1rem; padding:0; list-style:disc; color:#cbd8f0;">
+                        {ai_items if ai_items else '<li style="color:var(--ss-text-muted);">No AI-pushing features found.</li>'}
+                    </ul>
+                </div>
+                <div class="ss-glass-card">
+                    <h4 class="ss-card-h3" style="font-size:0.9rem;">Pushes toward human-written</h4>
+                    <ul style="margin:0.4rem 0 0 1.1rem; padding:0; list-style:disc; color:#cbd8f0;">
+                        {human_items if human_items else '<li style="color:var(--ss-text-muted);">No human-pushing features found.</li>'}
+                    </ul>
+                </div>
+            </div>
+            <p class="ss-prob-desc" style="margin-top:0.5rem; font-size:0.74rem; color:var(--ss-text-muted);">
+                Feature contributions show which words most influence the AI-authorship score.
+                Based on the trained TF-IDF + Linear SVM model. Global top AI indicators:
+                {", ".join(f"{f} ({c:+.3f})" for f, c in explanation.global_top_ai[:5])}.
+            </p>
+            """
+        )
 
     # Slop Score gauge
     if slop_result is not None:
