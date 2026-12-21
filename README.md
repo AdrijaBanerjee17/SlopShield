@@ -4,17 +4,25 @@
 
 SlopShield is a modern, modular Streamlit web application designed to inspect writing quality and help distinguish thoughtful content from low-effort, repetitive AI slop.
 
-This repository currently contains **Stage 1 (Frontend UI Only)** — no machine learning detection model is connected yet, and no fabricated scores or mock verdicts are generated.
+All three development stages are complete:
+
+- **Stage 1 — Frontend Experience**: Unified design system, navigation, Homepage, Text Analyzer workspace, About page.
+- **Stage 2 — Dataset & ML Detection**: Genuine HC3 dataset, TF-IDF + Logistic Regression / Linear SVM / Multinomial Naive Bayes compared, best model (Linear SVM) saved with `joblib`, real evaluation metrics.
+- **Stage 3 — Slop Analysis Integration**: Independent rule-based slop analyzer, explainable Slop Score (0–100), integrated into the Text Analyzer UI alongside AI-authorship detection. AI authorship and writing quality are kept strictly separate — AI-generated text is never treated as automatically low quality.
+
+No fabricated scores or mock verdicts are generated anywhere in the application.
 
 ---
 
-## Features (Stage 1)
+## Features
 
 - **Unified Design System**: Deep midnight-navy atmosphere with electric blue, cyan, and violet lighting, frosted glassmorphism, responsive breakpoints, and shared design tokens (`styles/design_system.py` and `styles/theme.py`).
-- **Top Navigation Bar & Footer**: Consistent navigation across `Home`, `Text Analyzer`, and `About`, with a primary `Analyse Text →` CTA and shared footer.
-- **Homepage**: Branded hero section with bespoke 3D AI portal artwork, elevated 3-card core capabilities showcase, narrative split section, 3-step workflow, and closing CTA.
-- **Text Analyzer Workspace**: Large text editor with deterministic live **Words**, **Characters**, **No Spaces**, and **Paragraphs** counters, empty-input validation, **Clear** action, and dedicated **AI Probability** & **Slop Indicators** empty/pending-ML states.
-- **About Page**: Mission overview, side-by-side comparison of **AI-Generated Content** vs. **AI Slop**, phased roadmap, and architecture tree.
+- **Top Navigation Bar & Footer**: Consistent navigation across `Home`, `Text Analyzer`, and `About`, with a primary `Analyse Text` CTA and shared footer.
+- **Homepage**: Branded hero section, bespoke 3D artwork, core capabilities showcase, narrative split section, 3-step workflow, closing CTA.
+- **Text Analyzer Workspace**: Large text editor with deterministic live **Words**, **Characters**, **No Spaces**, **Paragraphs**, and **Sentences** counters; empty-input validation; short-text reliability notice; **Clear** action.
+- **AI Authorship Detection** (Stage 2 model): Real likelihood estimate for human-written vs. AI-generated text, shown as an authorship signal only — never a quality verdict.
+- **Slop Analysis** (Stage 3): Explainable Slop Score (0–100) with four indicators (Repetitive Phrasing, Generic Filler Density, Structural Uniformity, Voice Originality), sentence-level insights, and improvement suggestions.
+- **About Page**: Mission overview, AI-Generated Content vs. AI Slop comparison, phased roadmap, modular architecture.
 
 ---
 
@@ -22,36 +30,71 @@ This repository currently contains **Stage 1 (Frontend UI Only)** — no machine
 
 - **Python** 3.10+ (tested on Python 3.13.7)
 - **Streamlit** 1.40+ (tested on Streamlit 1.52.2)
+- **scikit-learn** 1.5+ (TF-IDF vectoriser, Logistic Regression, Linear SVM, Multinomial Naive Bayes)
+- **pandas** 2.0+ (data handling)
+- **joblib** 1.3+ (model/vectoriser serialisation)
+- **numpy** (numerical operations in slop analyzer)
 - Custom CSS + inline SVG + cached base64 3D visual assets
 
 ---
 
 ## Project Structure
 
+Actual files in the repository:
+
 ```text
 SlopShield/
-├── app.py                     # Entry point & page routing
-├── requirements.txt           # Python dependencies
-├── README.md                  # Setup & launch instructions
-├── .gitignore                 # Ignore cache & local env files
-├── .streamlit/config.toml     # Native dark theme defaults
-├── assets/                    # Bespoke 3D AI visual assets
-├── styles/
-│   ├── design_system.py       # Shared color, font & radius tokens
-│   └── theme.py               # Global CSS & safe HTML renderer
+├── app.py                         # Entry point & page routing
+├── requirements.txt               # Python dependencies
+├── README.md                      # This file
+├── .gitignore                     # Ignore cache, venv, raw downloads
+├── .streamlit/config.toml         # Native dark theme defaults
+├── assets/                        # Bespoke 3D AI visual assets (jpg)
+│   ├── hero_ai_portal.jpg
+│   ├── icon_ai_detect.jpg
+│   ├── icon_clarity_signal.jpg
+│   ├── icon_slop_shield.jpg
+│   └── neural_text_prism.jpg
 ├── components/
-│   ├── navbar.py              # Unified top navigation bar
-│   ├── hero.py                # Consistent interior hero banner
-│   ├── analysis_panel.py      # AI probability & slop indicator states
-│   └── footer.py              # Shared modern footer
+│   ├── __init__.py
+│   ├── navbar.py                  # Unified top navigation bar
+│   ├── hero.py                    # Interior hero banner
+│   ├── analysis_panel.py          # AI likelihood & slop score results panel
+│   └── footer.py                  # Shared modern footer
+├── ml/                            # Stage 2 & 3 ML code (separate from UI)
+│   ├── __init__.py
+│   ├── data.py                    # HC3 loading, cleaning, leakage-safe split
+│   ├── train.py                   # Model comparison, selection, test eval, save
+│   ├── predict.py                 # Reusable inference (load_artifacts, predict)
+│   └── slop_analyzer.py           # Rule-based slop analyzer (Stage 3)
+│   ├── data/processed/            # Cleaned train/val/test splits (committed)
+│   │   ├── train.csv
+│   │   ├── val.csv
+│   │   └── test.csv
+│   └── models/                    # Saved artefacts (committed)
+│       ├── vectorizer.joblib      # Fitted TF-IDF vectoriser
+│       └── best_model.joblib      # Trained Linear SVM classifier
 ├── pages_ui/
-│   ├── dashboard.py           # Flagship Homepage
-│   ├── analyzer.py            # Text Analyzer workspace
-│   └── about.py               # Mission & AI content vs. AI slop
+│   ├── __init__.py
+│   ├── dashboard.py               # Homepage
+│   ├── analyzer.py                # Text Analyzer workspace (ML wired)
+│   └── about.py                   # Mission, AI vs slop, roadmap
+├── styles/
+│   ├── __init__.py
+│   ├── design_system.py           # Color, font & radius tokens
+│   └── theme.py                   # Global CSS & safe HTML renderer
+├── tests/                         # Automated tests (stdlib unittest)
+│   ├── __init__.py
+│   ├── test_slop_analyzer.py      # 8 tests
+│   ├── test_ai_detector.py        # 5 tests
+│   └── test_integration.py        # 3 tests
 └── utils/
-    ├── assets.py              # Cached base64 image loader
-    └── text_metrics.py        # Real word, char & paragraph counts
+    ├── __init__.py
+    ├── assets.py                  # Cached base64 image loader
+    └── text_metrics.py            # Real word, char & paragraph counts
 ```
+
+Note: Raw HC3 downloads (`ml_dataset_tmp/`) are **not** committed — see `.gitignore`. The cleaned train/val/test CSVs and saved model artefacts under `ml/` **are** committed so the app runs without re-downloading or re-training.
 
 ---
 
@@ -131,17 +174,6 @@ Split (70/15/15), stratified implicitly because every question contributes both 
 | Test | 11,665 | 7,843 | 3,822 | 32.8% |
 
 Cleaned splits are saved to `ml/data/processed/{train,val,test}.csv`.
-
-
----
-
-## Roadmap
-
-- [x] **Stage 1 — Frontend Experience**: Unified design system, bespoke visuals, navigation, Homepage, Text Analyzer workspace, About page, and honest empty states.
-- [ ] **Stage 2 — ML Detection Engine**: Connect trained NLP/ML models to power real AI probability gauges and slop indicator breakdowns.
-- [ ] **Stage 3 — History & Reports**: Optional session comparisons and exportable reports.
-
----
 
 ### 3. Models compared (`ml/train.py`)
 
@@ -241,14 +273,6 @@ Verified behaviours: model loading from disk, single-text inference, empty-input
 
 ### 9. Running the app
 
-The Streamlit UI is unchanged from Stage 1:
-```bash
-python -m streamlit run app.py
-```
-### 9. Running the app
-
-The Streamlit UI is unchanged from Stage 1, with the analyzer now live:
-
 ```bash
 python -m streamlit run app.py
 ```
@@ -257,8 +281,6 @@ Open **Text Analyzer**, paste a draft, and click **Analyse Text** to see:
 - AI-authorship estimate (from the saved Stage 2 model) with confidence
 - Slop Score (0–100) with four explainable indicators
 - Text statistics, sentence-level insights, and improvement suggestions
-
----
 
 ## Stage 3 — Slop Analyzer & Full Integration
 
@@ -284,7 +306,7 @@ A weighted average of the four indicators (Repetition 25%, Generic Filler 25%, S
 ### Integration (`pages_ui/analyzer.py`, `components/analysis_panel.py`)
 
 - Clicking **Analyse Text** runs both analyzers and displays:
-  - AI Probability gauge + label + confidence (authorship signal only)
+  - AI Likelihood Estimate gauge + label + confidence (authorship signal only)
   - Slop Score gauge + level (writing-quality signal only)
   - Four slop indicators with mini progress bars
   - Text statistics (words, characters, paragraphs, sentences, TTR, stopword share)
@@ -311,6 +333,25 @@ python -m unittest discover -s tests
 - Slop detection is heuristic/rule-based, not a learned quality model; treat scores as signals, not verdicts.
 - AI detector trained on HC3 (ChatGPT, 2022/2023 vintage, English Q&A domains); generalization to newer models or other domains is untested.
 - Short texts produce less reliable signals and are flagged in the UI.
+- AI likelihood is an **estimate / model score**, not a calibrated probability (the LinearSVC model has no `predict_proba`; the value is a sigmoid-squashed decision score).
+
+---
+
+## Roadmap
+
+- [x] **Stage 1 — Frontend Experience**: Unified design system, bespoke visuals, navigation, Homepage, Text Analyzer workspace, About page, and honest empty states.
+- [x] **Stage 2 — Dataset & ML Detection**: Genuine HC3 dataset, cleaned and leakage-safe split; TF-IDF + Logistic Regression / Linear SVM / Multinomial Naive Bayes compared; best model (Linear SVM) saved with `joblib`; real metrics documented.
+- [x] **Stage 3 — Slop Analysis Integration**: Independent slop analyzer, explainable Slop Score, integrated into Text Analyzer UI; automated tests; authorship ≠ quality principle.
+- [ ] **Stage 4 — Evaluation, Explainability & Reliability**: Planned.
+
+---
+
+## Responsible Use
+
+- **Dataset licence:** HC3 is released under **CC-BY-SA 4.0**. If any source dataset carries a stricter licence, the corpus follows the stricter one.
+- **AI-authorship estimate is not a verdict:** The model score is an estimate of authorship likelihood, not proof of AI generation and not a calibrated probability. Always keep human judgment in charge.
+- **Slop Score is independent of authorship:** It measures writing-quality signals (repetition, filler, structure, vocabulary) only. It does not imply AI-generated text is low quality, nor that human-written text is high quality.
+- **Not a plagiarism detector:** This tool estimates likelihood of AI generation; it does not detect plagiarism, factual correctness, or originality.
 
 ---
 
