@@ -53,16 +53,16 @@ def render_dashboard() -> None:
                 f"""
                 <div class="ss-eyebrow">
                     <span class="ss-eyebrow-dot"></span>
-                    <span>AI Content Integrity · SlopShield</span>
+                    <span>SlopShield</span>
                 </div>
                 <h1 class="ss-hero-title-lg">
                     {HERO_HEADING_PREFIX}<br/>
                     <span class="ss-gradient-accent">{HERO_HEADING_HIGHLIGHT}</span>
                 </h1>
                 <p class="ss-hero-lead">
-                    SlopShield is a calm, transparent workspace designed to help writers,
-                    editors, and teams spot repetitive, hollow AI slop and elevate
-                    authentic, high-signal content.
+                    A calm, transparent workspace to help writers and editors
+                    spot repetitive, hollow writing and elevate authentic,
+                    high-signal content.
                 </p>
                 """
             )
@@ -71,7 +71,7 @@ def render_dashboard() -> None:
                 cta_primary_col, cta_secondary_col, _ = st.columns([1.65, 1.15, 0.25], vertical_alignment="center")
                 with cta_primary_col:
                     if st.button(
-                        "Analyse Your Text →",
+                        "Analyse Your Text",
                         key="hero_cta_analyze",
                         type="primary",
                         width="stretch",
@@ -79,26 +79,16 @@ def render_dashboard() -> None:
                         navigate_to("Text Analyzer")
                 with cta_secondary_col:
                     if st.button(
-                        "How It Works",
+                        "About",
                         key="hero_cta_about",
                         type="secondary",
                         width="stretch",
                     ):
                         navigate_to("About")
 
-            render_html(
-                """
-                <div class="ss-hero-micro">
-                    <span>✦ No fake demo scores</span>
-                    <span>◈ Modular ML-ready frontend</span>
-                    <span>◎ Built for clarity</span>
-                </div>
-                """
-            )
-
-        with right_col:
+            hero_uri = get_image_data_uri("hero_ai_portal.jpg")
             hero_img = (
-                f'<img class="ss-hero-art" src="{hero_uri}" alt="Abstract glowing 3D AI shield portal"/>'
+                f'<img class="ss-hero-art" src="{hero_uri}" alt="Abstract glowing shield portal"/>'
                 if hero_uri
                 else ""
             )
@@ -111,7 +101,7 @@ def render_dashboard() -> None:
                 """
             )
 
-    # ---------- Feature Showcase (3 Elevated Glass Cards) ----------
+    # ---------- Feature Showcase ----------
     render_html(
         """
         <div class="ss-sec-head">
@@ -120,8 +110,8 @@ def render_dashboard() -> None:
                 <h2 class="ss-sec-title">Built for <span class="ss-gradient-cyan">Signal &amp; Precision</span></h2>
             </div>
             <p class="ss-sec-desc">
-                Three focused layers designed to evaluate writing quality beyond a
-                simplistic binary guess once the detection engine is connected.
+                Three focused layers for evaluating writing quality with real,
+                explainable signals — no binary guesses.
             </p>
         </div>
         """
@@ -131,20 +121,20 @@ def render_dashboard() -> None:
         [
             _render_feature_card(
                 "icon_ai_detect.jpg",
-                "AI Detection",
+                "AI Authorship Detection",
                 (
-                    "Examine probabilistic cues of synthetic drafting to understand "
-                    "whether a passage reads like machine-generated output."
+                    "Classify whether a passage reads like machine-generated output "
+                    "using a trained TF-IDF + Linear SVM model."
                 ),
-                "Planned Engine",
+                "ML Model",
                 featured=False,
             ),
             _render_feature_card(
                 "icon_slop_shield.jpg",
                 "Slop Analysis",
                 (
-                    "Look past authorship to surface generic filler, repetitive "
-                    "templates, cliché transitions, and low-substance phrasing."
+                    "Surface generic filler, repetitive templates, cliché transitions, "
+                    "and low-substance phrasing with an explainable Slop Score."
                 ),
                 "Core Focus",
                 featured=True,
@@ -156,7 +146,7 @@ def render_dashboard() -> None:
                     "Distinguish carefully edited, meaningful prose from unrefined "
                     "noise so real ideas stand out effortlessly."
                 ),
-                "Transparent UI",
+                "Editorial Tool",
                 featured=False,
             ),
         ]
@@ -176,7 +166,7 @@ def render_dashboard() -> None:
                 <div>
                     <div class="ss-sec-kicker">Beyond Simple Labels</div>
                     <h2 class="ss-split-title">
-                        Intelligence Designed to Protect <span class="ss-gradient-cyan">Authentic Thought</span>
+                        Authorship Is Not <span class="ss-gradient-cyan">Quality</span>
                     </h2>
                     <p class="ss-split-body">
                         Not every AI-assisted sentence is bad — and not every generic
@@ -185,9 +175,8 @@ def render_dashboard() -> None:
                         <strong>says something real</strong>.
                     </p>
                     <p class="ss-split-body" style="margin-bottom: 0;">
-                        Today's release delivers the full frontend design system and
-                        analyzer workspace. When the ML backend connects in Phase 2, every
-                        probability gauge and indicator will light up with real model data.
+                        Run the Text Analyzer to see real AI likelihood and slop scores
+                        side by side, independently.
                     </p>
                 </div>
                 <div class="ss-split-visual-wrap">
@@ -253,7 +242,7 @@ def render_dashboard() -> None:
             )
         with cta_btn_col:
             if st.button(
-                "Analyse Your Text →",
+                "Analyse Your Text",
                 key="closing_cta_analyze",
                 type="primary",
                 width="stretch",

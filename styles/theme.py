@@ -18,15 +18,9 @@ def _build_css() -> str:
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
 :root {{
-    --ss-bg-deep: {COLORS.bg_deep};
-    --ss-bg-midnight: {COLORS.bg_midnight};
-    --ss-bg-indigo: {COLORS.bg_indigo};
-    --ss-glass: {COLORS.surface_glass};
-    --ss-glass-strong: {COLORS.surface_glass_strong};
-    --ss-spotlight: {COLORS.surface_spotlight};
+    --ss-surface: rgba(16, 28, 64, 0.55);
     --ss-border: {COLORS.border_subtle};
-    --ss-border-glow: {COLORS.border_glow};
-    --ss-border-violet: {COLORS.border_violet};
+    --ss-border-strong: rgba(173, 204, 255, 0.22);
     --ss-text: {COLORS.text_primary};
     --ss-text-secondary: {COLORS.text_secondary};
     --ss-text-muted: {COLORS.text_muted};
@@ -36,29 +30,17 @@ def _build_css() -> str:
     --ss-cyan: {COLORS.cyan};
     --ss-cyan-bright: {COLORS.cyan_bright};
     --ss-warm: {COLORS.warm_rim};
-    --ss-radius-xl: {RADII.xl};
-    --ss-radius-lg: {RADII.lg};
-    --ss-radius-md: {RADII.md};
-    --ss-radius-sm: {RADII.sm};
-    --ss-radius-pill: {RADII.pill};
+    --ss-radius-lg: 10px;
+    --ss-radius-md: 8px;
+    --ss-radius-sm: 5px;
     --ss-font-display: {FONTS.display};
     --ss-font-body: {FONTS.body};
     --ss-font-mono: {FONTS.mono};
 }}
 
 /* ---------- Subtle Ambient Animations ---------- */
-@keyframes ssFloatSlow {{
-    0%, 100% {{ transform: translateY(0px) scale(1); }}
-    50% {{ transform: translateY(-10px) scale(1.012); }}
-}}
-
-@keyframes ssGlowPulse {{
-    0%, 100% {{ opacity: 0.62; transform: scale(1); }}
-    50% {{ opacity: 0.92; transform: scale(1.05); }}
-}}
-
 @keyframes ssFadeUp {{
-    from {{ opacity: 0; transform: translateY(14px); }}
+    from {{ opacity: 0; transform: translateY(8px); }}
     to {{ opacity: 1; transform: translateY(0); }}
 }}
 
@@ -70,11 +52,9 @@ html, body, [class*="css"] {{
 
 .stApp {{
     background:
-        radial-gradient(960px circle at 84% 6%, rgba(139, 92, 246, 0.24), transparent 46%),
-        radial-gradient(840px circle at 62% 16%, rgba(56, 189, 248, 0.16), transparent 44%),
-        radial-gradient(640px circle at 96% 24%, rgba(245, 208, 169, 0.08), transparent 40%),
-        radial-gradient(920px circle at 8% 42%, rgba(37, 99, 235, 0.18), transparent 48%),
-        radial-gradient(760px circle at 78% 72%, rgba(56, 189, 248, 0.12), transparent 50%),
+        radial-gradient(960px circle at 84% 6%, rgba(139, 92, 246, 0.14), transparent 46%),
+        radial-gradient(840px circle at 62% 16%, rgba(56, 189, 248, 0.10), transparent 44%),
+        radial-gradient(920px circle at 8% 42%, rgba(37, 99, 235, 0.10), transparent 48%),
         linear-gradient(180deg, #09112b 0%, #060d22 36%, #050a1b 70%, #040814 100%);
     color: var(--ss-text);
     overflow-x: hidden;
@@ -90,8 +70,8 @@ footer {{
 }}
 
 .block-container {{
-    max-width: 1240px !important;
-    padding-top: 1.2rem !important;
+    max-width: 1100px !important;
+    padding-top: 1rem !important;
     padding-bottom: 2rem !important;
     padding-left: 2rem !important;
     padding-right: 2rem !important;
@@ -99,21 +79,19 @@ footer {{
 
 /* Eliminate distracting default Streamlit gap spikes */
 div[data-testid="stVerticalBlock"] {{
-    gap: 0.75rem;
+    gap: 0.6rem;
 }}
 
-/* ---------- Top Glass Navigation Bar ---------- */
+/* ---------- Top Navigation Bar ---------- */
 .st-key-ss_navbar {{
-    background: linear-gradient(135deg, rgba(12, 21, 50, 0.72), rgba(7, 14, 34, 0.66)) !important;
-    backdrop-filter: blur(22px) !important;
-    -webkit-backdrop-filter: blur(22px) !important;
-    border: 1px solid rgba(173, 204, 255, 0.16) !important;
-    border-radius: var(--ss-radius-pill) !important;
-    padding: 0.55rem 0.85rem 0.55rem 1.15rem !important;
-    margin-bottom: 1.6rem !important;
-    box-shadow:
-        0 18px 46px rgba(2, 6, 23, 0.50),
-        inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    background: rgba(12, 21, 50, 0.55) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(173, 204, 255, 0.12) !important;
+    border-radius: var(--ss-radius-lg) !important;
+    padding: 0.45rem 0.8rem 0.45rem 1.1rem !important;
+    margin-bottom: 1.4rem !important;
+    box-shadow: 0 12px 30px rgba(2, 6, 23, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }}
 
 .st-key-ss_navbar div[data-testid="stHorizontalBlock"] {{
@@ -130,24 +108,22 @@ div[data-testid="stVerticalBlock"] {{
 }}
 
 .ss-nav-logo {{
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ss-radius-sm);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 58%, #38bdf8 100%);
-    box-shadow:
-        0 6px 22px rgba(96, 165, 250, 0.40),
-        inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    box-shadow: 0 4px 14px rgba(96, 165, 250, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.30);
     flex-shrink: 0;
 }}
 
 .ss-nav-wordmark {{
     font-family: var(--ss-font-display);
-    font-size: 1.16rem;
+    font-size: 1.05rem;
     font-weight: 800;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     color: #ffffff;
     line-height: 1;
 }}
@@ -155,16 +131,16 @@ div[data-testid="stVerticalBlock"] {{
 .ss-nav-sub {{
     display: block;
     font-family: var(--ss-font-body);
-    font-size: 0.64rem;
+    font-size: 0.60rem;
     font-weight: 600;
     letter-spacing: 0.10em;
     text-transform: uppercase;
     color: var(--ss-cyan-bright);
-    margin-top: 2px;
-    opacity: 0.9;
+    margin-top: 1px;
+    opacity: 0.8;
 }}
 
-/* Navbar Center Links (high specificity to override global primary/secondary pill styles) */
+/* Navbar links — plain text buttons, no pill styling */
 section[data-testid="stMain"] .st-key-ss_nav_links div[data-testid="stHorizontalBlock"] {{
     justify-content: center !important;
     gap: 0.25rem !important;
@@ -172,167 +148,136 @@ section[data-testid="stMain"] .st-key-ss_nav_links div[data-testid="stHorizontal
 
 section[data-testid="stMain"] .st-key-ss_nav_links .stButton > button {{
     background: transparent !important;
-    border: none !important;
-    border-radius: 10px !important;
-    padding: 0.48rem 0.85rem !important;
-    min-height: 38px !important;
+    border: 1px solid rgba(173, 204, 255, 0.14) !important;
+    border-radius: var(--ss-radius-md) !important;
+    padding: 0.42rem 0.8rem !important;
+    min-height: 34px !important;
     box-shadow: none !important;
-    white-space: nowrap !important;
-    font-family: var(--ss-font-display) !important;
-    font-size: 0.90rem !important;
-    font-weight: 600 !important;
-    letter-spacing: -0.01em !important;
-    transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
-    transform: none !important;
+    color: #b8c7e0 !important;
+    font-family: var(--ss-font-body) !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease !important;
 }}
 
-section[data-testid="stMain"] .st-key-ss_nav_links .stButton > button[kind="secondary"] {{
-    background: transparent !important;
-    border: none !important;
-    color: rgba(214, 226, 255, 0.76) !important;
-    box-shadow: none !important;
-}}
-
-section[data-testid="stMain"] .st-key-ss_nav_links .stButton > button[kind="secondary"]:hover {{
+section[data-testid="stMain"] .st-key-ss_nav_links .stButton > button:hover {{
+    border-color: rgba(125, 211, 252, 0.45) !important;
     color: #ffffff !important;
-    background: rgba(148, 184, 255, 0.10) !important;
-    transform: none !important;
+    background: rgba(148, 163, 184, 0.06) !important;
 }}
 
 section[data-testid="stMain"] .st-key-ss_nav_links .stButton > button[kind="primary"] {{
+    background: rgba(139, 92, 246, 0.12) !important;
+    border-color: rgba(167, 139, 250, 0.35) !important;
     color: #ffffff !important;
-    background: rgba(139, 92, 246, 0.14) !important;
-    border: none !important;
-    box-shadow: inset 0 -2px 0 #38bdf8, 0 0 18px rgba(56, 189, 248, 0.16) !important;
-    border-radius: 10px !important;
-    filter: none !important;
-    transform: none !important;
 }}
 
 section[data-testid="stMain"] .st-key-ss_nav_links .stButton > button[kind="primary"]:hover {{
-    background: rgba(139, 92, 246, 0.22) !important;
-    box-shadow: inset 0 -2px 0 #7dd3fc, 0 0 22px rgba(56, 189, 248, 0.24) !important;
-    transform: none !important;
+    background: rgba(139, 92, 246, 0.20) !important;
 }}
 
-/* Navbar Right Pill CTA (single luminous white pill matching Reference 1) */
+/* Navbar CTA — single restrained button */
 section[data-testid="stMain"] .st-key-ss_nav_cta .stButton > button {{
-    background: linear-gradient(135deg, #ffffff 0%, #e0ecff 100%) !important;
+    background: #ffffff !important;
     color: #071029 !important;
-    border: 1px solid rgba(255, 255, 255, 0.85) !important;
-    border-radius: var(--ss-radius-pill) !important;
-    padding: 0.52rem 1.2rem !important;
-    min-height: 40px !important;
-    white-space: nowrap !important;
+    border: none !important;
+    border-radius: var(--ss-radius-md) !important;
+    padding: 0.45rem 1.1rem !important;
+    min-height: 36px !important;
     font-family: var(--ss-font-display) !important;
-    font-size: 0.88rem !important;
+    font-size: 0.85rem !important;
     font-weight: 700 !important;
-    box-shadow:
-        0 8px 24px rgba(125, 211, 252, 0.26),
-        0 0 18px rgba(167, 139, 250, 0.22) !important;
-    transition: transform 0.2s ease, box-shadow 0.22s ease !important;
+    box-shadow: 0 6px 16px rgba(56, 189, 248, 0.18) !important;
+    transition: all 0.2s ease !important;
 }}
 
 section[data-testid="stMain"] .st-key-ss_nav_cta .stButton > button:hover {{
-    transform: translateY(-1px) scale(1.015) !important;
-    box-shadow:
-        0 12px 30px rgba(56, 189, 248, 0.36),
-        0 0 24px rgba(139, 92, 246, 0.32) !important;
+    background: #f1f5f9 !important;
+    transform: translateY(-1px) !important;
 }}
 
-/* Hero CTA row: keep pill buttons sleek and single-line */
+/* Hero CTA row — restrained buttons */
 section[data-testid="stMain"] .st-key-ss_hero_ctas .stButton > button {{
     white-space: nowrap !important;
-    padding-left: 1.35rem !important;
-    padding-right: 1.35rem !important;
+    padding: 0.55rem 1.1rem !important;
+    border-radius: var(--ss-radius-md) !important;
 }}
 
 /* ---------- Global Button System ---------- */
 section[data-testid="stMain"] .stButton > button[kind="primary"] {{
-    background: linear-gradient(135deg, #ffffff 0%, #dbeafe 55%, #ede9fe 100%) !important;
-    color: #061029 !important;
-    border: 1px solid rgba(255, 255, 255, 0.80) !important;
-    border-radius: var(--ss-radius-pill) !important;
-    padding: 0.72rem 1.55rem !important;
+    background: rgba(139, 92, 246, 0.14) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(167, 139, 250, 0.30) !important;
+    border-radius: var(--ss-radius-md) !important;
+    padding: 0.6rem 1.25rem !important;
     font-family: var(--ss-font-display) !important;
-    font-size: 0.94rem !important;
+    font-size: 0.88rem !important;
     font-weight: 700 !important;
-    letter-spacing: -0.01em;
-    box-shadow:
-        0 12px 34px rgba(56, 189, 248, 0.24),
-        0 0 26px rgba(139, 92, 246, 0.22) !important;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease !important;
+    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    transition: all 0.2s ease !important;
 }}
 
 section[data-testid="stMain"] .stButton > button[kind="primary"]:hover {{
-    transform: translateY(-2px) !important;
-    filter: brightness(1.04) !important;
-    box-shadow:
-        0 18px 40px rgba(56, 189, 248, 0.34),
-        0 0 32px rgba(139, 92, 246, 0.34) !important;
+    background: rgba(139, 92, 246, 0.22) !important;
+    transform: translateY(-1px) !important;
 }}
 
 section[data-testid="stMain"] .stButton > button[kind="secondary"] {{
-    background: rgba(14, 24, 54, 0.56) !important;
-    backdrop-filter: blur(14px) !important;
-    color: #e2ecff !important;
-    border: 1px solid rgba(173, 204, 255, 0.24) !important;
-    border-radius: var(--ss-radius-pill) !important;
-    padding: 0.72rem 1.45rem !important;
+    background: rgba(14, 24, 54, 0.50) !important;
+    color: #b8c7e0 !important;
+    border: 1px solid rgba(173, 204, 255, 0.18) !important;
+    border-radius: var(--ss-radius-md) !important;
+    padding: 0.6rem 1.15rem !important;
     font-family: var(--ss-font-display) !important;
-    font-size: 0.92rem !important;
-    font-weight: 600 !important;
-    transition: all 0.22s ease !important;
+    font-size: 0.86rem !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease !important;
 }}
 
 section[data-testid="stMain"] .stButton > button[kind="secondary"]:hover {{
-    background: rgba(28, 46, 98, 0.72) !important;
-    border-color: rgba(125, 211, 252, 0.50) !important;
+    background: rgba(28, 46, 98, 0.62) !important;
+    border-color: rgba(125, 211, 252, 0.40) !important;
     color: #ffffff !important;
-    transform: translateY(-2px) !important;
+    transform: translateY(-1px) !important;
 }}
 
-/* Override primary button inside the Analyzer action row for vibrant cyan-violet glow */
+/* Analyzer action button — restrained */
 .st-key-ss_analyse_btn .stButton > button[kind="primary"] {{
-    background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 52%, #06b6d4 100%) !important;
+    background: rgba(139, 92, 246, 0.16) !important;
     color: #ffffff !important;
-    border: 1px solid rgba(196, 181, 253, 0.45) !important;
-    box-shadow:
-        0 14px 36px rgba(59, 130, 246, 0.38),
-        0 0 28px rgba(139, 92, 246, 0.32) !important;
+    border: 1px solid rgba(167, 139, 250, 0.30) !important;
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
 }}
 
 .st-key-ss_analyse_btn .stButton > button[kind="primary"]:hover {{
-    box-shadow:
-        0 18px 44px rgba(56, 189, 248, 0.46),
-        0 0 36px rgba(139, 92, 246, 0.44) !important;
+    background: rgba(139, 92, 246, 0.24) !important;
+    box-shadow: 0 12px 28px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
 }}
 
-/* ---------- Reusable Typography & Badges ---------- */
+/* ---------- Reusable Typography & Simple Labels ---------- */
 .ss-eyebrow {{
     display: inline-flex;
     align-items: center;
-    gap: 0.48rem;
-    padding: 0.38rem 0.92rem;
-    border-radius: var(--ss-radius-pill);
-    background: rgba(139, 92, 246, 0.14);
-    border: 1px solid rgba(196, 181, 253, 0.30);
-    backdrop-filter: blur(12px);
+    gap: 0.4rem;
+    padding: 0.32rem 0.8rem;
+    border-radius: var(--ss-radius-md);
+    background: rgba(139, 92, 246, 0.10);
+    border: 1px solid rgba(196, 181, 253, 0.22);
     color: #ddd6fe;
     font-family: var(--ss-font-display);
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
-    letter-spacing: 0.11em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    margin-bottom: 1.15rem;
+    margin-bottom: 1rem;
 }}
 
 .ss-eyebrow-dot {{
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: #38bdf8;
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.95);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
     display: inline-block;
 }}
 
@@ -353,74 +298,75 @@ section[data-testid="stMain"] .stButton > button[kind="secondary"]:hover {{
 .ss-pill {{
     display: inline-flex;
     align-items: center;
-    gap: 0.38rem;
-    padding: 0.28rem 0.78rem;
-    border-radius: var(--ss-radius-pill);
+    gap: 0.32rem;
+    padding: 0.22rem 0.62rem;
+    border-radius: var(--ss-radius-md);
     font-family: var(--ss-font-display);
-    font-size: 0.72rem;
+    font-size: 0.66rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     white-space: nowrap;
+    border: 1px solid transparent;
 }}
 
 .ss-pill-cyan {{
     color: #bae6fd;
-    background: rgba(14, 165, 233, 0.16);
-    border: 1px solid rgba(56, 189, 248, 0.34);
+    background: rgba(14, 165, 233, 0.10);
+    border-color: rgba(56, 189, 248, 0.22);
 }}
 
 .ss-pill-violet {{
     color: #ddd6fe;
-    background: rgba(139, 92, 246, 0.18);
-    border: 1px solid rgba(167, 139, 250, 0.34);
+    background: rgba(139, 92, 246, 0.10);
+    border-color: rgba(167, 139, 250, 0.22);
 }}
 
 .ss-pill-glass {{
     color: #cbd5e1;
-    background: rgba(148, 163, 184, 0.10);
-    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(148, 163, 184, 0.08);
+    border-color: rgba(148, 163, 184, 0.16);
 }}
 
 /* ---------- Hero Section (Homepage) ---------- */
 .st-key-ss_home_hero {{
     position: relative;
-    padding: 2.2rem 0 2.6rem 0;
-    animation: ssFadeUp 0.65s ease both;
+    padding: 1.6rem 0 2rem 0;
+    animation: ssFadeUp 0.6s ease both;
 }}
 
 .ss-hero-title-lg {{
     font-family: var(--ss-font-display);
-    font-size: clamp(2.55rem, 5vw, 4.15rem);
+    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
     font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.04em;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
     color: #ffffff;
-    margin: 0 0 1.1rem 0;
+    margin: 0 0 1rem 0;
 }}
 
 .ss-hero-lead {{
     font-family: var(--ss-font-body);
-    font-size: clamp(1rem, 1.3vw, 1.12rem);
-    line-height: 1.68;
+    font-size: clamp(0.95rem, 1.2vw, 1.06rem);
+    line-height: 1.7;
     color: #b8c9e8;
-    max-width: 530px;
-    margin: 0 0 1.65rem 0;
+    max-width: 520px;
+    margin: 0 0 1.4rem 0;
 }}
 
 .ss-hero-micro {{
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1.1rem;
-    margin-top: 1.15rem;
-    font-size: 0.80rem;
+    gap: 0.9rem;
+    margin-top: 1rem;
+    font-size: 0.72rem;
     color: var(--ss-text-muted);
 }}
 
 .ss-hero-micro span {{
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.32rem;
 }}
 
 .ss-hero-visual-wrap {{
@@ -428,64 +374,62 @@ section[data-testid="stMain"] .stButton > button[kind="secondary"]:hover {{
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 360px;
+    min-height: 300px;
 }}
 
 .ss-hero-aura {{
     position: absolute;
-    width: 82%;
-    height: 82%;
+    width: 70%;
+    height: 70%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(139, 92, 246, 0.34) 0%, rgba(56, 189, 248, 0.22) 45%, transparent 74%);
-    filter: blur(42px);
-    animation: ssGlowPulse 6s ease-in-out infinite;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.18) 0%, rgba(56, 189, 248, 0.12) 45%, transparent 70%);
+    filter: blur(30px);
     pointer-events: none;
 }}
 
 .ss-hero-art {{
     position: relative;
     width: 100%;
-    max-width: 600px;
+    max-width: 520px;
     object-fit: cover;
     mix-blend-mode: lighten;
-    animation: ssFloatSlow 7s ease-in-out infinite;
     -webkit-mask-image: radial-gradient(ellipse 46% 45% at 50% 50%, #000 38%, rgba(0, 0, 0, 0.72) 62%, transparent 94%);
     mask-image: radial-gradient(ellipse 46% 45% at 50% 50%, #000 38%, rgba(0, 0, 0, 0.72) 62%, transparent 94%);
-    filter: drop-shadow(0 28px 60px rgba(56, 189, 248, 0.26));
+    filter: drop-shadow(0 18px 40px rgba(56, 189, 248, 0.18));
 }}
 
 /* ---------- Compact Subpage Hero ---------- */
 .ss-subhero {{
     position: relative;
     overflow: hidden;
-    padding: 2.3rem 2.5rem;
-    border-radius: var(--ss-radius-xl);
+    padding: 1.8rem 2rem;
+    border-radius: var(--ss-radius-lg);
     background:
-        radial-gradient(560px circle at 90% 10%, rgba(139, 92, 246, 0.26), transparent 54%),
-        radial-gradient(500px circle at 10% 90%, rgba(56, 189, 248, 0.20), transparent 54%),
-        linear-gradient(145deg, rgba(14, 24, 56, 0.80), rgba(7, 13, 33, 0.86));
-    border: 1px solid rgba(173, 204, 255, 0.18);
-    backdrop-filter: blur(20px);
-    box-shadow: 0 24px 58px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    margin: 0.4rem 0 1.8rem 0;
-    animation: ssFadeUp 0.55s ease both;
+        radial-gradient(500px circle at 90% 10%, rgba(139, 92, 246, 0.14), transparent 54%),
+        radial-gradient(450px circle at 10% 90%, rgba(56, 189, 248, 0.10), transparent 54%),
+        linear-gradient(145deg, rgba(14, 24, 56, 0.78), rgba(7, 13, 33, 0.84));
+    border: 1px solid rgba(173, 204, 255, 0.14);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 16px 40px rgba(2, 6, 23, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    margin: 0.4rem 0 1.6rem 0;
+    animation: ssFadeUp 0.5s ease both;
 }}
 
 .ss-subhero-title {{
     font-family: var(--ss-font-display);
-    font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+    font-size: clamp(1.7rem, 2.8vw, 2.4rem);
     font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.035em;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
     color: #ffffff;
-    margin: 0 0 0.7rem 0;
+    margin: 0 0 0.6rem 0;
 }}
 
 .ss-subhero-lead {{
-    font-size: 1.02rem;
-    line-height: 1.65;
+    font-size: 0.96rem;
+    line-height: 1.7;
     color: #b8c9e8;
-    max-width: 680px;
+    max-width: 640px;
     margin: 0;
 }}
 
@@ -495,55 +439,55 @@ section[data-testid="stMain"] .stButton > button[kind="secondary"]:hover {{
     align-items: flex-end;
     justify-content: space-between;
     gap: 1.5rem;
-    margin: 3.4rem 0 1.65rem 0;
+    margin: 2.8rem 0 1.4rem 0;
 }}
 
 .ss-sec-head-center {{
     text-align: center;
-    max-width: 680px;
-    margin: 3.6rem auto 2.1rem auto;
+    max-width: 620px;
+    margin: 2.9rem auto 1.8rem auto;
 }}
 
 .ss-sec-kicker {{
     font-family: var(--ss-font-display);
-    font-size: 0.74rem;
+    font-size: 0.70rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ss-cyan-bright);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.45rem;
 }}
 
 .ss-sec-title {{
     font-family: var(--ss-font-display);
-    font-size: clamp(1.75rem, 2.8vw, 2.45rem);
+    font-size: clamp(1.55rem, 2.5vw, 2.2rem);
     font-weight: 800;
-    line-height: 1.14;
-    letter-spacing: -0.03em;
+    line-height: 1.16;
+    letter-spacing: -0.025em;
     color: #ffffff;
     margin: 0;
 }}
 
 .ss-sec-desc {{
-    font-size: 0.96rem;
-    line-height: 1.65;
+    font-size: 0.90rem;
+    line-height: 1.7;
     color: var(--ss-text-secondary);
-    max-width: 440px;
+    max-width: 420px;
     margin: 0;
 }}
 
 .ss-sec-head-center .ss-sec-desc {{
-    max-width: 600px;
-    margin: 0.65rem auto 0 auto;
+    max-width: 560px;
+    margin: 0.6rem auto 0 auto;
 }}
 
-/* ---------- 3-Card Elevated Showcase (Ref 1 Glass + Ref 2 Lifted Center) ---------- */
+/* ---------- Feature Showcase Grid ---------- */
 .ss-showcase-grid {{
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.35rem;
+    gap: 1.1rem;
     align-items: stretch;
-    margin-top: 0.6rem;
+    margin-top: 0.5rem;
 }}
 
 .ss-feature-card {{
@@ -551,59 +495,46 @@ section[data-testid="stMain"] .stButton > button[kind="secondary"]:hover {{
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    padding: 1.75rem 1.65rem 1.55rem 1.65rem;
-    border-radius: 26px;
-    background:
-        radial-gradient(280px circle at 50% 0%, rgba(139, 92, 246, 0.22), transparent 68%),
-        linear-gradient(160deg, rgba(16, 29, 68, 0.76), rgba(8, 15, 38, 0.88));
-    border: 1px solid rgba(173, 204, 255, 0.16);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 22px 50px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.3s ease;
+    padding: 1.5rem 1.45rem 1.35rem 1.45rem;
+    border-radius: var(--ss-radius-lg);
+    background: linear-gradient(160deg, rgba(16, 29, 68, 0.70), rgba(8, 15, 38, 0.82));
+    border: 1px solid rgba(173, 204, 255, 0.12);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 28px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }}
 
 .ss-feature-card:hover {{
-    transform: translateY(-7px);
-    border-color: rgba(125, 211, 252, 0.42);
-    box-shadow:
-        0 30px 64px rgba(2, 6, 23, 0.60),
-        0 0 32px rgba(56, 189, 248, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transform: none;
+    border-color: rgba(125, 211, 252, 0.30);
+    box-shadow: 0 16px 36px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }}
 
-/* Center Spotlight Card (inspired by Ref 2!) */
+/* Center Spotlight Card */
 .ss-feature-card-featured {{
-    transform: translateY(-10px);
-    background:
-        radial-gradient(320px circle at 50% 0%, rgba(56, 189, 248, 0.36), transparent 65%),
-        radial-gradient(280px circle at 50% 100%, rgba(139, 92, 246, 0.22), transparent 70%),
-        linear-gradient(160deg, rgba(24, 52, 126, 0.84), rgba(11, 23, 62, 0.92));
-    border: 1px solid rgba(125, 211, 252, 0.42);
-    box-shadow:
-        0 28px 66px rgba(14, 165, 233, 0.20),
-        0 0 42px rgba(59, 130, 246, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transform: none;
+    background: linear-gradient(160deg, rgba(24, 52, 126, 0.72), rgba(11, 23, 62, 0.84));
+    border: 1px solid rgba(125, 211, 252, 0.28);
+    box-shadow: 0 16px 34px rgba(14, 165, 233, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }}
 
 .ss-feature-card-featured:hover {{
-    transform: translateY(-16px);
-    border-color: rgba(186, 230, 253, 0.65);
-    box-shadow:
-        0 36px 76px rgba(56, 189, 248, 0.28),
-        0 0 54px rgba(139, 92, 246, 0.26);
+    transform: none;
+    border-color: rgba(186, 230, 253, 0.42);
+    box-shadow: 0 20px 40px rgba(56, 189, 248, 0.18);
 }}
 
 .ss-card-art-frame {{
     width: 100%;
-    height: 210px;
-    border-radius: 18px;
+    height: 150px;
+    border-radius: var(--ss-radius-md);
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.14), rgba(5, 11, 28, 0.92));
-    border: 1px solid rgba(173, 204, 255, 0.12);
-    margin-bottom: 1.25rem;
+    background: radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.08), rgba(5, 11, 28, 0.90));
+    border: 1px solid rgba(173, 204, 255, 0.10);
+    margin-bottom: 1rem;
 }}
 
 .ss-card-art-frame img {{
@@ -611,27 +542,27 @@ section[data-testid="stMain"] .stButton > button[kind="secondary"]:hover {{
     height: 100%;
     object-fit: contain;
     mix-blend-mode: lighten;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.35s ease;
 }}
 
 .ss-feature-card:hover .ss-card-art-frame img {{
-    transform: scale(1.06);
+    transform: scale(1.04);
 }}
 
 .ss-feature-title {{
     font-family: var(--ss-font-display);
-    font-size: 1.28rem;
+    font-size: 1.15rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: #ffffff;
-    margin: 0 0 0.55rem 0;
+    margin: 0 0 0.5rem 0;
 }}
 
 .ss-feature-desc {{
-    font-size: 0.92rem;
-    line-height: 1.62;
+    font-size: 0.86rem;
+    line-height: 1.6;
     color: var(--ss-text-secondary);
-    margin: 0 0 1.2rem 0;
+    margin: 0 0 1rem 0;
     flex-grow: 1;
 }}
 
@@ -639,66 +570,65 @@ section[data-testid="stMain"] .stButton > button[kind="secondary"]:hover {{
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 0.85rem;
-    border-top: 1px solid rgba(173, 204, 255, 0.10);
+    padding-top: 0.7rem;
+    border-top: 1px solid rgba(173, 204, 255, 0.08);
 }}
 
 .ss-circle-arrow {{
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--ss-radius-md);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     color: #e0f2fe;
-    font-size: 0.95rem;
-    transition: transform 0.25s ease, background 0.25s ease;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
 }}
 
 .ss-feature-card:hover .ss-circle-arrow {{
-    transform: translateX(3px);
-    background: rgba(56, 189, 248, 0.24);
-    border-color: rgba(125, 211, 252, 0.52);
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(125, 211, 252, 0.40);
 }}
 
 /* ---------- Split Storytelling Band (Ref 2 inspired) ---------- */
 .ss-split-band {{
-    padding: 2.6rem 2.4rem;
-    border-radius: var(--ss-radius-xl);
+    padding: 2rem 2rem;
+    border-radius: var(--ss-radius-lg);
     background:
-        radial-gradient(620px circle at 84% 50%, rgba(56, 189, 248, 0.18), transparent 56%),
-        radial-gradient(480px circle at 12% 20%, rgba(139, 92, 246, 0.18), transparent 54%),
-        linear-gradient(145deg, rgba(11, 20, 48, 0.72), rgba(6, 12, 30, 0.84));
-    border: 1px solid rgba(173, 204, 255, 0.14);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 26px 64px rgba(2, 6, 23, 0.45);
-    margin: 2.6rem 0 1.4rem 0;
+        radial-gradient(560px circle at 84% 50%, rgba(56, 189, 248, 0.10), transparent 56%),
+        radial-gradient(430px circle at 12% 20%, rgba(139, 92, 246, 0.10), transparent 54%),
+        linear-gradient(145deg, rgba(11, 20, 48, 0.70), rgba(6, 12, 30, 0.80));
+    border: 1px solid rgba(173, 204, 255, 0.12);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 16px 40px rgba(2, 6, 23, 0.38);
+    margin: 2.2rem 0 1.2rem 0;
 }}
 
 .ss-split-grid {{
     display: grid;
-    grid-template-columns: 1.08fr 0.92fr;
-    gap: 2.4rem;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 2rem;
     align-items: center;
 }}
 
 .ss-split-title {{
     font-family: var(--ss-font-display);
-    font-size: clamp(1.75rem, 2.7vw, 2.35rem);
+    font-size: clamp(1.55rem, 2.4vw, 2.1rem);
     font-weight: 800;
-    line-height: 1.14;
-    letter-spacing: -0.03em;
+    line-height: 1.16;
+    letter-spacing: -0.025em;
     color: #ffffff;
-    margin: 0 0 1rem 0;
+    margin: 0 0 0.9rem 0;
 }}
 
 .ss-split-body {{
-    font-size: 0.98rem;
+    font-size: 0.92rem;
     line-height: 1.72;
     color: #b8c9e8;
-    margin: 0 0 1rem 0;
+    margin: 0 0 0.9rem 0;
 }}
 
 .ss-split-visual-wrap {{
@@ -710,45 +640,81 @@ section[data-testid="stMain"] .stButton > button[kind="secondary"]:hover {{
 
 .ss-split-visual {{
     width: 100%;
-    max-width: 460px;
+    max-width: 420px;
     object-fit: cover;
     mix-blend-mode: lighten;
     -webkit-mask-image: radial-gradient(ellipse 46% 46% at 50% 50%, #000 44%, rgba(0, 0, 0, 0.70) 68%, transparent 95%);
     mask-image: radial-gradient(ellipse 46% 46% at 50% 50%, #000 44%, rgba(0, 0, 0, 0.70) 68%, transparent 95%);
-    filter: drop-shadow(0 24px 48px rgba(56, 189, 248, 0.28));
-    animation: ssFloatSlow 8s ease-in-out infinite;
+    filter: drop-shadow(0 16px 32px rgba(56, 189, 248, 0.18));
 }}
 
-/* ---------- Glassmorphic Grids & Cards ---------- */
+/* ---------- Grids & Cards ---------- */
 .ss-grid-2 {{
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
+    gap: 1.1rem;
 }}
 
 .ss-grid-3 {{
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.2rem;
+    gap: 1.05rem;
 }}
 
 .ss-glass-card {{
     position: relative;
     overflow: hidden;
-    padding: 1.65rem 1.7rem;
+    padding: 1.45rem 1.5rem;
     border-radius: var(--ss-radius-lg);
-    background: linear-gradient(155deg, rgba(16, 28, 64, 0.66), rgba(8, 15, 36, 0.80));
-    border: 1px solid rgba(173, 204, 255, 0.14);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 18px 42px rgba(2, 6, 23, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    transition: transform 0.24s ease, border-color 0.24s ease;
+    background: linear-gradient(155deg, rgba(16, 28, 64, 0.60), rgba(8, 15, 36, 0.76));
+    border: 1px solid rgba(173, 204, 255, 0.12);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 28px rgba(2, 6, 23, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: border-color 0.2s ease;
     height: 100%;
 }}
 
 .ss-glass-card:hover {{
-    transform: translateY(-4px);
-    border-color: rgba(125, 211, 252, 0.36);
+    transform: none;
+    border-color: rgba(125, 211, 252, 0.28);
 }}
+
+.ss-glass-card-accent {{
+    background: linear-gradient(155deg, rgba(24, 36, 82, 0.66), rgba(9, 17, 44, 0.78));
+    border: 1px solid rgba(167, 139, 250, 0.24);
+}}
+
+.ss-step-badge {{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--ss-radius-md);
+    font-family: var(--ss-font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 55%, #06b6d4 100%);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.22);
+    margin-bottom: 0.85rem;
+}}
+
+.ss-card-h3 {{
+    font-family: var(--ss-font-display);
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.015em;
+    margin: 0 0 0.45rem 0;
+}}
+
+.ss-card-p {{
+    font-size: 0.86rem;
+    line-height: 1.64;
+    color: var(--ss-text-secondary);
+    margin: 0;
+}}}}
 
 .ss-glass-card-accent {{
     background:
@@ -758,97 +724,33 @@ section[data-testid="stMain"] .stButton > button[kind="secondary"]:hover {{
     border: 1px solid rgba(167, 139, 250, 0.38);
 }}
 
-.ss-step-badge {{
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 11px;
-    font-family: var(--ss-font-mono);
-    font-size: 0.80rem;
-    font-weight: 600;
-    color: #ffffff;
-    background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 55%, #06b6d4 100%);
-    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.32);
-    margin-bottom: 1rem;
-}}
-
-.ss-card-h3 {{
-    font-family: var(--ss-font-display);
-    font-size: 1.12rem;
-    font-weight: 700;
-    color: #ffffff;
-    letter-spacing: -0.015em;
-    margin: 0 0 0.5rem 0;
-}}
-
-.ss-card-p {{
-    font-size: 0.92rem;
-    line-height: 1.64;
-    color: var(--ss-text-secondary);
-    margin: 0;
-}}
-
-.ss-compare-list {{
-    list-style: none;
-    padding: 0;
-    margin: 1rem 0 0 0;
-}}
-
-.ss-compare-list li {{
-    position: relative;
-    padding-left: 1.35rem;
-    margin-bottom: 0.62rem;
-    font-size: 0.91rem;
-    line-height: 1.55;
-    color: #cbd8f0;
-}}
-
-.ss-compare-list li::before {{
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.55em;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #38bdf8;
-    box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
-}}
-
-.ss-glass-card-accent .ss-compare-list li::before {{
-    background: #a78bfa;
-    box-shadow: 0 0 8px rgba(167, 139, 250, 0.85);
-}}
-
-/* ---------- Closing CTA Banner (Ref 1 inspired) ---------- */
+/* ---------- Closing CTA Banner ---------- */
 .st-key-ss_closing_cta {{
     position: relative;
     overflow: hidden;
-    padding: 2.3rem 2.5rem !important;
-    margin: 3rem 0 1.4rem 0 !important;
-    border-radius: var(--ss-radius-xl) !important;
+    padding: 1.8rem 2rem !important;
+    margin: 2.6rem 0 1.2rem 0 !important;
+    border-radius: var(--ss-radius-lg) !important;
     background:
-        radial-gradient(520px circle at 85% 20%, rgba(139, 92, 246, 0.30), transparent 55%),
-        radial-gradient(480px circle at 15% 85%, rgba(56, 189, 248, 0.24), transparent 55%),
-        linear-gradient(135deg, rgba(17, 30, 68, 0.82), rgba(9, 17, 42, 0.92)) !important;
-    border: 1px solid rgba(167, 139, 250, 0.28) !important;
-    backdrop-filter: blur(22px) !important;
-    box-shadow: 0 28px 66px rgba(2, 6, 23, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+        radial-gradient(480px circle at 85% 20%, rgba(139, 92, 246, 0.16), transparent 55%),
+        radial-gradient(430px circle at 15% 85%, rgba(56, 189, 248, 0.12), transparent 55%),
+        linear-gradient(135deg, rgba(17, 30, 68, 0.76), rgba(9, 17, 42, 0.86)) !important;
+    border: 1px solid rgba(167, 139, 250, 0.20) !important;
+    backdrop-filter: blur(16px) !important;
+    box-shadow: 0 18px 42px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }}
 
 .ss-cta-banner-title {{
     font-family: var(--ss-font-display);
-    font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+    font-size: clamp(1.4rem, 2.2vw, 1.9rem);
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.025em;
     color: #ffffff;
-    margin: 0 0 0.45rem 0;
+    margin: 0 0 0.4rem 0;
 }}
 
 .ss-cta-banner-sub {{
-    font-size: 0.96rem;
+    font-size: 0.88rem;
     color: #c2d2ee;
     margin: 0;
 }}
@@ -910,24 +812,81 @@ div[data-testid="stTextArea"] textarea:focus {{
     outline: none !important;
 }}
 
+/* ---------- Text Analyzer Workspace ---------- */
+div[data-testid="stVerticalBlockBorderWrapper"] {{
+    background: linear-gradient(155deg, rgba(14, 24, 56, 0.66), rgba(7, 13, 33, 0.80)) !important;
+    border: 1px solid rgba(173, 204, 255, 0.14) !important;
+    border-radius: var(--ss-radius-lg) !important;
+    padding: 1.35rem 1.4rem !important;
+    backdrop-filter: blur(16px) !important;
+    box-shadow: 0 16px 38px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}}
+
+.ss-panel-head {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-bottom: 0.9rem;
+}}
+
+.ss-panel-title {{
+    font-family: var(--ss-font-display);
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.015em;
+    margin: 0;
+}}
+
+.ss-panel-sub {{
+    font-size: 0.78rem;
+    color: var(--ss-text-secondary);
+    margin: 0.12rem 0 0 0;
+}}
+
+div[data-testid="stTextArea"] textarea {{
+    background: rgba(4, 9, 24, 0.72) !important;
+    border: 1px solid rgba(173, 204, 255, 0.18) !important;
+    border-radius: var(--ss-radius-md) !important;
+    color: #f1f5f9 !important;
+    font-family: var(--ss-font-body) !important;
+    font-size: 0.92rem !important;
+    line-height: 1.72 !important;
+    padding: 1rem 1.15rem !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}}
+
+div[data-testid="stTextArea"] textarea::placeholder {{
+    color: #6b7fa4 !important;
+}}
+
+div[data-testid="stTextArea"] textarea:focus {{
+    border-color: #38bdf8 !important;
+    box-shadow:
+        0 0 0 3px rgba(56, 189, 248, 0.14),
+        0 0 20px rgba(139, 92, 246, 0.14) !important;
+    outline: none !important;
+}}
+
 .ss-counter-grid {{
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.72rem;
-    margin: 0.95rem 0 0.55rem 0;
+    gap: 0.6rem;
+    margin: 0.85rem 0 0.5rem 0;
 }}
 
 .ss-counter-pill {{
-    padding: 0.72rem 0.65rem;
-    border-radius: 14px;
-    background: rgba(5, 11, 28, 0.72);
-    border: 1px solid rgba(173, 204, 255, 0.14);
+    padding: 0.62rem 0.55rem;
+    border-radius: var(--ss-radius-md);
+    background: rgba(5, 11, 28, 0.62);
+    border: 1px solid rgba(173, 204, 255, 0.12);
     text-align: center;
 }}
 
 .ss-counter-value {{
     font-family: var(--ss-font-mono);
-    font-size: 1.12rem;
+    font-size: 1.04rem;
     font-weight: 600;
     color: #f8fafc;
     line-height: 1.2;
@@ -935,59 +894,57 @@ div[data-testid="stTextArea"] textarea:focus {{
 
 .ss-counter-name {{
     font-family: var(--ss-font-display);
-    font-size: 0.66rem;
+    font-size: 0.62rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ss-text-muted);
-    margin-top: 0.22rem;
+    margin-top: 0.2rem;
 }}
 
 .ss-hint-line {{
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     color: var(--ss-text-muted);
-    margin: 0.15rem 0 1.05rem 0;
+    margin: 0.12rem 0 0.95rem 0;
 }}
 
 .ss-hint-line code {{
     font-family: var(--ss-font-mono);
-    font-size: 0.73rem;
-    padding: 0.12rem 0.42rem;
-    border-radius: 6px;
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.22);
+    font-size: 0.69rem;
+    padding: 0.1rem 0.38rem;
+    border-radius: 5px;
+    background: rgba(56, 189, 248, 0.10);
+    border: 1px solid rgba(56, 189, 248, 0.18);
     color: #bae6fd;
 }}
 
-/* ---------- Dedicated Results Area: AI Probability & Slop Indicators ---------- */
+/* ---------- Results Area: AI Likelihood & Slop Score ---------- */
 .ss-prob-card {{
     display: flex;
     align-items: center;
-    gap: 1.25rem;
-    padding: 1.25rem 1.3rem;
-    border-radius: 18px;
-    background:
-        radial-gradient(280px circle at 15% 50%, rgba(139, 92, 246, 0.22), transparent 68%),
-        rgba(5, 11, 28, 0.78);
-    border: 1px solid rgba(167, 139, 250, 0.24);
-    margin-bottom: 1rem;
+    gap: 1.1rem;
+    padding: 1.1rem 1.2rem;
+    border-radius: var(--ss-radius-lg);
+    background: rgba(5, 11, 28, 0.68);
+    border: 1px solid rgba(167, 139, 250, 0.18);
+    margin-bottom: 0.95rem;
 }}
 
 .ss-gauge-ring {{
     position: relative;
-    width: 92px;
-    height: 92px;
+    width: 80px;
+    height: 80px;
     border-radius: 50%;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: conic-gradient(from 220deg, rgba(139, 92, 246, 0.42) 0deg, rgba(56, 189, 248, 0.42) 95deg, rgba(148, 163, 184, 0.12) 95deg 360deg);
+    background: conic-gradient(from 220deg, rgba(139, 92, 246, 0.30) 0deg, rgba(56, 189, 248, 0.30) 95deg, rgba(148, 163, 184, 0.10) 95deg 360deg);
 }}
 
 .ss-gauge-inner {{
-    width: 72px;
-    height: 72px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     background: #060d22;
     display: flex;
@@ -999,32 +956,32 @@ div[data-testid="stTextArea"] textarea:focus {{
 
 .ss-gauge-dash {{
     font-family: var(--ss-font-mono);
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 600;
     color: #e2e8f0;
     line-height: 1;
 }}
 
 .ss-gauge-cap {{
-    font-size: 0.56rem;
+    font-size: 0.52rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ss-text-muted);
-    margin-top: 3px;
+    margin-top: 2px;
 }}
 
 .ss-prob-title {{
     font-family: var(--ss-font-display);
-    font-size: 1rem;
+    font-size: 0.94rem;
     font-weight: 700;
     color: #ffffff;
-    margin: 0 0 0.25rem 0;
+    margin: 0 0 0.2rem 0;
 }}
 
 .ss-prob-desc {{
-    font-size: 0.84rem;
-    line-height: 1.54;
+    font-size: 0.78rem;
+    line-height: 1.5;
     color: var(--ss-text-secondary);
     margin: 0;
 }}
@@ -1032,15 +989,15 @@ div[data-testid="stTextArea"] textarea:focus {{
 .ss-indicators-grid {{
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.72rem;
-    margin-top: 0.55rem;
+    gap: 0.6rem;
+    margin-top: 0.45rem;
 }}
 
 .ss-indicator-card {{
-    padding: 0.88rem 0.95rem;
-    border-radius: 14px;
-    background: rgba(6, 12, 30, 0.78);
-    border: 1px solid rgba(173, 204, 255, 0.13);
+    padding: 0.78rem 0.85rem;
+    border-radius: var(--ss-radius-md);
+    background: rgba(6, 12, 30, 0.66);
+    border: 1px solid rgba(173, 204, 255, 0.11);
 }}
 
 .ss-indicator-top {{
@@ -1048,130 +1005,135 @@ div[data-testid="stTextArea"] textarea:focus {{
     align-items: center;
     justify-content: space-between;
     gap: 0.4rem;
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.4rem;
 }}
 
 .ss-indicator-label {{
     font-family: var(--ss-font-display);
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 600;
     color: #dbeafe;
 }}
 
 .ss-indicator-status {{
     font-family: var(--ss-font-mono);
-    font-size: 0.70rem;
+    font-size: 0.66rem;
     color: var(--ss-text-muted);
 }}
 
 .ss-indicator-track {{
-    height: 5px;
-    border-radius: var(--ss-radius-pill);
-    background: rgba(148, 163, 184, 0.14);
+    height: 4px;
+    border-radius: var(--ss-radius-sm);
+    background: rgba(148, 163, 184, 0.12);
     overflow: hidden;
 }}
 
+.ss-indicator-fill {{
+    height: 100%;
+    border-radius: var(--ss-radius-sm);
+}}
+
 .ss-pending-box {{
-    padding: 1rem 1.1rem;
-    border-radius: 14px;
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(14, 165, 233, 0.14));
-    border: 1px solid rgba(125, 211, 252, 0.30);
-    margin-bottom: 0.95rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--ss-radius-md);
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.10), rgba(14, 165, 233, 0.08));
+    border: 1px solid rgba(125, 211, 252, 0.22);
+    margin-bottom: 0.85rem;
 }}
 
 .ss-pending-box h4 {{
     font-family: var(--ss-font-display);
-    font-size: 0.94rem;
+    font-size: 0.88rem;
     font-weight: 700;
     color: #ffffff;
-    margin: 0 0 0.25rem 0;
+    margin: 0 0 0.22rem 0;
 }}
 
 .ss-pending-box p {{
-    font-size: 0.83rem;
+    font-size: 0.78rem;
     line-height: 1.54;
     color: #cbd8f0;
     margin: 0;
 }}
 
 .ss-preview-box {{
-    padding: 0.88rem 1rem;
-    border-radius: 14px;
-    background: rgba(4, 9, 24, 0.82);
-    border: 1px solid rgba(173, 204, 255, 0.14);
-    font-size: 0.83rem;
-    line-height: 1.58;
+    padding: 0.8rem 0.9rem;
+    border-radius: var(--ss-radius-md);
+    background: rgba(4, 9, 24, 0.72);
+    border: 1px solid rgba(173, 204, 255, 0.12);
+    font-size: 0.78rem;
+    line-height: 1.6;
     color: #cbd8f0;
     white-space: pre-wrap;
     word-break: break-word;
-    margin-top: 0.45rem;
+    margin-top: 0.4rem;
 }}
 
 .ss-warn-box {{
-    padding: 0.82rem 1rem;
-    border-radius: 14px;
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(251, 191, 36, 0.34);
+    padding: 0.78rem 0.95rem;
+    border-radius: var(--ss-radius-md);
+    background: rgba(245, 158, 11, 0.10);
+    border: 1px solid rgba(251, 191, 36, 0.26);
     color: #fde68a;
-    font-size: 0.86rem;
-    margin-top: 0.7rem;
+    font-size: 0.82rem;
+    margin-top: 0.65rem;
 }}
 
 .ss-subsection-label {{
     font-family: var(--ss-font-display);
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.10em;
     text-transform: uppercase;
     color: var(--ss-text-muted);
-    margin: 0.9rem 0 0.25rem 0;
+    margin: 0.85rem 0 0.22rem 0;
 }}
 
 /* ---------- Code Tree Block ---------- */
 .ss-code-tree {{
     font-family: var(--ss-font-mono);
-    font-size: 0.82rem;
-    line-height: 1.75;
+    font-size: 0.76rem;
+    line-height: 1.7;
     color: #d6e4ff;
-    background: rgba(4, 9, 24, 0.82);
-    border: 1px solid rgba(173, 204, 255, 0.16);
-    border-radius: 18px;
-    padding: 1.25rem 1.4rem;
+    background: rgba(4, 9, 24, 0.72);
+    border: 1px solid rgba(173, 204, 255, 0.14);
+    border-radius: var(--ss-radius-lg);
+    padding: 1.1rem 1.25rem;
     overflow-x: auto;
     white-space: pre;
     margin: 0;
 }}
 
-/* ---------- Modern Footer ---------- */
+/* ---------- Footer ---------- */
 .ss-footer-wrap {{
-    margin-top: 3.4rem;
-    padding-top: 1.8rem;
-    border-top: 1px solid rgba(173, 204, 255, 0.14);
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(173, 204, 255, 0.10);
 }}
 
 .ss-footer-brand {{
     display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
-    margin-bottom: 0.55rem;
+    gap: 0.55rem;
+    margin-bottom: 0.5rem;
 }}
 
 .ss-footer-desc {{
-    font-size: 0.85rem;
-    line-height: 1.58;
+    font-size: 0.82rem;
+    line-height: 1.6;
     color: var(--ss-text-muted);
-    max-width: 340px;
+    max-width: 320px;
     margin: 0;
 }}
 
 .ss-footer-col-title {{
     font-family: var(--ss-font-display);
-    font-size: 0.76rem;
+    font-size: 0.70rem;
     font-weight: 700;
     letter-spacing: 0.10em;
     text-transform: uppercase;
     color: #dce8ff;
-    margin-bottom: 0.55rem;
+    margin-bottom: 0.5rem;
 }}
 
 .ss-footer-bottom {{
@@ -1180,136 +1142,95 @@ div[data-testid="stTextArea"] textarea:focus {{
     align-items: center;
     justify-content: space-between;
     gap: 0.8rem;
-    margin-top: 1.4rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid rgba(173, 204, 255, 0.08);
-    font-size: 0.79rem;
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(173, 204, 255, 0.06);
+    font-size: 0.74rem;
     color: var(--ss-text-muted);
 }}
 
 section[data-testid="stMain"] .st-key-ss_footer_links .stButton > button {{
     background: transparent !important;
     border: none !important;
-    border-radius: 8px !important;
-    padding: 0.24rem 0 !important;
+    border-radius: var(--ss-radius-sm) !important;
+    padding: 0.22rem 0 !important;
     min-height: auto !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
     color: var(--ss-text-secondary) !important;
-    font-size: 0.87rem !important;
+    font-size: 0.82rem !important;
     font-weight: 500 !important;
     justify-content: flex-start !important;
-    transform: none !important;
-}}
-
-section[data-testid="stMain"] .st-key-ss_footer_links .stButton > button p {{
-    width: 100%;
     text-align: left !important;
+    transition: all 0.2s ease !important;
 }}
 
 section[data-testid="stMain"] .st-key-ss_footer_links .stButton > button:hover {{
     background: transparent !important;
     color: #7dd3fc !important;
-    transform: translateX(3px) !important;
+    transform: translateX(2px) !important;
 }}
 
-/* ---------- Responsive Design ---------- */
+/* ---------- Responsive ---------- */
 @media (max-width: 1024px) {{
     .block-container {{
-        padding-left: 1.25rem !important;
-        padding-right: 1.25rem !important;
+        padding-left: 1.15rem !important;
+        padding-right: 1.15rem !important;
     }}
-
-    section[data-testid="stMain"] .st-key-ss_nav_links .stButton > button {{
-        padding: 0.44rem 0.55rem !important;
-        font-size: 0.84rem !important;
+    .ss-showcase-grid, .ss-grid-2, .ss-grid-3, .ss-indicators-grid {{
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }}
-
-    section[data-testid="stMain"] .st-key-ss_nav_cta .stButton > button {{
-        padding: 0.46rem 0.9rem !important;
-        font-size: 0.82rem !important;
-    }}
-
-    section[data-testid="stMain"] .st-key-ss_hero_ctas .stButton > button {{
-        padding: 0.65rem 0.95rem !important;
-        font-size: 0.86rem !important;
-    }}
-
-    .ss-showcase-grid {{
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }}
-
-    .ss-feature-card-featured {{
-        transform: none;
-    }}
-
-    .ss-feature-card-featured:hover {{
-        transform: translateY(-7px);
-    }}
-
     .ss-split-grid {{
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr !important;
+    }}
+    .ss-counter-grid {{
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }}
+    .ss-prob-card {{
+        flex-direction: column;
+        align-items: flex-start !important;
     }}
 }}
 
 @media (max-width: 720px) {{
     .block-container {{
-        padding-top: 0.85rem !important;
-        padding-left: 0.85rem !important;
-        padding-right: 0.85rem !important;
+        padding-top: 0.7rem !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
     }}
-
     .st-key-ss_navbar {{
-        border-radius: 22px !important;
-        padding: 0.9rem 0.95rem !important;
+        border-radius: 16px !important;
+        padding: 0.8rem 0.85rem !important;
     }}
-
     .st-key-ss_navbar div[data-testid="stHorizontalBlock"] {{
-        gap: 0.55rem !important;
+        gap: 0.5rem !important;
     }}
-
     .ss-nav-brand {{
-        padding-bottom: 0.55rem;
+        padding-bottom: 0.5rem;
         margin-bottom: 0.15rem;
         width: 100%;
-        border-bottom: 1px solid rgba(173, 204, 255, 0.12);
+        border-bottom: 1px solid rgba(173, 204, 255, 0.10);
     }}
-
-    section[data-testid="stMain"] .st-key-ss_nav_links .stButton > button {{
-        padding: 0.45rem 0.65rem !important;
+    .ss-showcase-grid, .ss-grid-2, .ss-grid-3, .ss-indicators-grid {{
+        grid-template-columns: 1fr !important;
     }}
-
-    .ss-subhero,
-    .ss-split-band,
-    .st-key-ss_closing_cta {{
-        padding: 1.55rem 1.25rem !important;
+    .ss-counter-grid {{
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }}
-
+    .ss-split-band, .st-key-ss_closing_cta {{
+        padding: 1.4rem 1.1rem !important;
+    }}
     .ss-sec-head {{
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.65rem;
-        margin-top: 2.5rem;
+        gap: 0.6rem;
+        margin-top: 2.2rem;
     }}
-
-    .ss-showcase-grid,
-    .ss-grid-2,
-    .ss-grid-3,
-    .ss-indicators-grid {{
-        grid-template-columns: 1fr;
-    }}
-
-    .ss-counter-grid {{
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }}
-
-    .ss-prob-card {{
-        flex-direction: column;
-        align-items: flex-start;
-    }}
-
     .ss-hero-visual-wrap {{
-        min-height: 240px;
+        min-height: 220px;
+    }}
+    .ss-subhero {{
+        padding: 1.4rem 1rem !important;
     }}
 }}
 </style>

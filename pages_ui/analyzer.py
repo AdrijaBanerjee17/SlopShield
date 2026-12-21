@@ -1,12 +1,23 @@
-"""Text Analyzer page for SlopShield."""
+"""Text Analyzer page for SlopShield.
+
+Stage 3: connects the Stage 2 AI-authorship detection model and the
+independent NLP slop analyzer to the Text Analyzer workspace. AI authorship
+detection is kept separate from writing-quality analysis -- AI-generated text
+is never treated as automatically low quality.
+"""
 
 import streamlit as st
 
 from components.analysis_panel import render_analysis_panel
 from components.footer import render_footer
 from components.hero import render_hero
+from ml.predict import predict
+from ml.slop_analyzer import analyze_slop
 from styles.theme import render_html
 from utils.text_metrics import compute_text_metrics
+
+# Texts shorter than this may produce less reliable AI / slop signals.
+SHORT_TEXT_WORD_THRESHOLD = 10
 
 
 def _clear_analyzer() -> None:
@@ -14,6 +25,30 @@ def _clear_analyzer() -> None:
     st.session_state["analyzer_text"] = ""
     st.session_state["submitted_text"] = None
     st.session_state["empty_warning"] = False
+    st.session_state["ai_result"] = None
+    st.session_state["slop_result"] = None
+    st.session_state["ai_error"] = None
+    st.session_state["slop_error"] = None
+
+
+def _run_analysis(text: str) -> None:
+    """Run AI detection and slop analysis, storing results (or errors) in state."""
+    st.session_state["ai_result"] = None
+    st.session_state["slop_result"] = None
+    st.session_state["ai_error"] = None
+    st.session_state["slop_error"] = None
+
+    # AI-authorship detection (Stage 2 model) -- independent of slop analysis.
+    try:
+        st.session_state["ai_result"] = predict(text)
+    except Exception as exc:  # model-loading or inference failure
+        st.session_state["ai_error"] = str(exc)
+
+    # Writing-quality slop analysis (rule-based NLP) -- independent of AI.
+    try:
+        st.session_state["slop_result"] = analyze_slop(text)
+    except Exception as exc:
+        st.session_state["slop_error"] = str(exc)
 
 
 def render_analyzer() -> None:
@@ -24,6 +59,14 @@ def render_analyzer() -> None:
         st.session_state["submitted_text"] = None
     if "empty_warning" not in st.session_state:
         st.session_state["empty_warning"] = False
+    if "ai_result" not in st.session_state:
+        st.session_state["ai_result"] = None
+    if "slop_result" not in st.session_state:
+        st.session_state["slop_result"] = None
+    if "ai_error" not in st.session_state:
+        st.session_state["ai_error"] = None
+    if "slop_error" not in st.session_state:
+        st.session_state["slop_error"] = None
 
     render_hero(
         eyebrow="SlopShield · Text Analyzer",
@@ -31,8 +74,8 @@ def render_analyzer() -> None:
         title_highlight="Clarity.",
         subtitle=(
             "Paste or write text below to monitor live word and character counts. "
-            "Dedicated AI probability and slop indicator panels remain in empty state "
-            "until the ML detection engine is connected."
+            "Click Analyse Text to run the AI-authorship detector and the slop "
+            "writing-quality analyzer side by side."
         ),
     )
 
@@ -114,6 +157,7 @@ def render_analyzer() -> None:
                 if text_value.strip():
                     st.session_state["submitted_text"] = text_value
                     st.session_state["empty_warning"] = False
+                    _run_analysis(text_value)
                 else:
                     st.session_state["submitted_text"] = None
                     st.session_state["empty_warning"] = True
@@ -127,10 +171,29 @@ def render_analyzer() -> None:
                     """
                 )
 
+            # Short-text reliability note
+            submitted = st.session_state.get("submitted_text")
+            if submitted and metrics.words and metrics.words < SHORT_TEXT_WORD_THRESHOLD:
+                render_html(
+                    f"""
+                    <div class="ss-warn-box" style="border-color: rgba(167, 139, 250, 0.34); background: rgba(139, 92, 246, 0.10); color: #ddd6fe;">
+                        <strong>Short text detected</strong> ({metrics.words} word(s)). AI-authorship
+                        and slop signals may be less reliable on very short passages.
+                    </div>
+                    """
+                )
+
     with results_col:
         with st.container(border=True):
             submitted = st.session_state.get("submitted_text")
             submitted_metrics = compute_text_metrics(submitted) if submitted else None
-            render_analysis_panel(submitted_text=submitted, metrics=submitted_metrics)
+            render_analysis_panel(
+                submitted_text=submitted,
+                metrics=submitted_metrics,
+                ai_result=st.session_state.get("ai_result"),
+                slop_result=st.session_state.get("slop_result"),
+                ai_error=st.session_state.get("ai_error"),
+                slop_error=st.session_state.get("slop_error"),
+            )
 
     render_footer()

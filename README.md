@@ -245,6 +245,73 @@ The Streamlit UI is unchanged from Stage 1:
 ```bash
 python -m streamlit run app.py
 ```
-ML inference is not yet wired into the analyzer UI (that connection is planned for the next step); the analyzer page still shows honest empty/pending-ML states.
+### 9. Running the app
+
+The Streamlit UI is unchanged from Stage 1, with the analyzer now live:
+
+```bash
+python -m streamlit run app.py
+```
+
+Open **Text Analyzer**, paste a draft, and click **Analyse Text** to see:
+- AI-authorship estimate (from the saved Stage 2 model) with confidence
+- Slop Score (0–100) with four explainable indicators
+- Text statistics, sentence-level insights, and improvement suggestions
+
+---
+
+## Stage 3 — Slop Analyzer & Full Integration
+
+SlopShield Stage 3 connects the trained AI-detection model and a new independent
+writing-quality slop analyzer to the Text Analyzer UI. AI authorship detection is
+kept **strictly separate** from writing-quality analysis: AI-generated text is
+never treated as automatically low quality, and high-quality human text can still
+register slop signals.
+
+### New ML code (under `ml/`, no model retraining)
+
+- **`ml/slop_analyzer.py`** — rule-based NLP slop analyzer (no ML model loaded or trained). Detects:
+  - *Repetitive Phrasing* — repeated bigrams/trigrams and sentence openers
+  - *Generic Filler Density* — formulaic transitions and hollow expressions
+  - *Structural Uniformity* — even sentence length / flat rhythm
+  - *Voice Originality* — vocabulary diversity (type–token ratio) and low-information (stopword) share
+- **`ml/predict.py`** — unchanged Stage 2 AI-authorship inference (TF-IDF + Linear SVM, saved with joblib)
+
+### Slop Score (0–100)
+
+A weighted average of the four indicators (Repetition 25%, Generic Filler 25%, Structural Uniformity 20%, Voice Originality 30%), with per-indicator levels (Low / Moderate / High), details, concrete suggestions, sentence-level insights, and text statistics. Every value is derived from the input text; nothing is fabricated.
+
+### Integration (`pages_ui/analyzer.py`, `components/analysis_panel.py`)
+
+- Clicking **Analyse Text** runs both analyzers and displays:
+  - AI Probability gauge + label + confidence (authorship signal only)
+  - Slop Score gauge + level (writing-quality signal only)
+  - Four slop indicators with mini progress bars
+  - Text statistics (words, characters, paragraphs, sentences, TTR, stopword share)
+  - Sentence-level insights (flagged sentences + reasons)
+  - Improvement suggestions
+  - An "Authorship ≠ Quality" note
+- Handles empty input, short text (reliability notice), long text, and model-loading errors gracefully.
+- Existing design, navigation, and features are preserved; no UI file was deleted.
+
+### Automated tests (under `tests/`)
+
+Run with the standard library (no new dependencies):
+
+```bash
+python -m unittest discover -s tests
+```
+
+- `test_slop_analyzer.py` — score bounds, indicator structure, empty/short text, repetitive vs. diverse text
+- `test_ai_detector.py` — artifact loading, prediction bounds, empty-input handling
+- `test_integration.py` — AI/slop independence, result shapes
+
+### Limitations
+
+- Slop detection is heuristic/rule-based, not a learned quality model; treat scores as signals, not verdicts.
+- AI detector trained on HC3 (ChatGPT, 2022/2023 vintage, English Q&A domains); generalization to newer models or other domains is untested.
+- Short texts produce less reliable signals and are flagged in the UI.
+
+---
 
 

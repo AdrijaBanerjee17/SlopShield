@@ -69,7 +69,7 @@ def render_about() -> None:
         </div>
         <div class="ss-grid-2">
             <div class="ss-glass-card">
-                <span class="ss-pill ss-pill-cyan" style="margin-bottom: 0.9rem;">Helpful When Intentional</span>
+                <span style="font-size:0.72rem; font-weight:700; letter-spacing:0.10em; text-transform:uppercase; color:#38bdf8; margin-bottom:0.9rem; display:block;">Helpful When Intentional</span>
                 <h3 class="ss-card-h3">AI-Generated Content</h3>
                 <p class="ss-card-p">
                     Text drafted or assisted by an AI model with clear direction, real
@@ -83,7 +83,7 @@ def render_about() -> None:
                 </ul>
             </div>
             <div class="ss-glass-card ss-glass-card-accent">
-                <span class="ss-pill ss-pill-violet" style="margin-bottom: 0.9rem;">Low-Value Noise</span>
+                <span style="font-size:0.72rem; font-weight:700; letter-spacing:0.10em; text-transform:uppercase; color:#8b5cf6; margin-bottom:0.9rem; display:block;">Low-Value Noise</span>
                 <h3 class="ss-card-h3">AI Slop</h3>
                 <p class="ss-card-p">
                     Unedited, mass-produced synthetic text optimized for volume instead of
@@ -114,7 +114,7 @@ def render_about() -> None:
         </div>
         <div class="ss-grid-3">
             <div class="ss-glass-card">
-                <span class="ss-pill ss-pill-cyan" style="margin-bottom: 0.85rem;">Complete</span>
+                <span style="font-size:0.72rem; font-weight:700; letter-spacing:0.10em; text-transform:uppercase; color:#38bdf8; margin-bottom:0.85rem; display:block;">Complete</span>
                 <h3 class="ss-card-h3">Phase 1 · Frontend Experience</h3>
                 <p class="ss-card-p">
                     Unified midnight-navy design system, custom 3D visuals, top navigation,
@@ -122,19 +122,20 @@ def render_about() -> None:
                 </p>
             </div>
             <div class="ss-glass-card">
-                <span class="ss-pill ss-pill-violet" style="margin-bottom: 0.85rem;">Next Up</span>
+                <span style="font-size:0.72rem; font-weight:700; letter-spacing:0.10em; text-transform:uppercase; color:#8b5cf6; margin-bottom:0.85rem; display:block;">Complete</span>
                 <h3 class="ss-card-h3">Phase 2 · ML Detection Engine</h3>
                 <p class="ss-card-p">
-                    Connect trained classification and linguistic feature models to power
-                    real AI probability gauges and slop indicator scores.
+                    Trained TF-IDF + Linear SVM model classifies AI authorship likelihood.
+                    Independent slop analyzer scores repetition, filler, structure,
+                    and vocabulary diversity.
                 </p>
             </div>
             <div class="ss-glass-card">
-                <span class="ss-pill ss-pill-glass" style="margin-bottom: 0.85rem;">Planned</span>
+                <span style="font-size:0.72rem; font-weight:700; letter-spacing:0.10em; text-transform:uppercase; color:#cbd5e1; margin-bottom:0.85rem; display:block;">Planned</span>
                 <h3 class="ss-card-h3">Phase 3 · History &amp; Reports</h3>
                 <p class="ss-card-p">
                     Optional session comparison, highlighted passage cues, and exportable
-                    analysis summaries once live results are ready.
+                    analysis summaries.
                 </p>
             </div>
         </div>

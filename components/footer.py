@@ -1,4 +1,4 @@
-"""Modern shared footer component for SlopShield."""
+"""Shared footer component for SlopShield."""
 
 import streamlit as st
 
@@ -8,10 +8,10 @@ from styles.theme import render_html
 
 
 def render_footer() -> None:
-    """Render a consistent modern footer across every SlopShield page."""
+    """Render a consistent footer across every SlopShield page."""
     render_html('<div class="ss-footer-wrap"></div>')
 
-    brand_col, nav_col, status_col = st.columns([2.2, 1.1, 1.3], gap="large")
+    brand_col, nav_col, info_col = st.columns([2.2, 1.1, 1.3], gap="large")
 
     with brand_col:
         render_html(
@@ -24,14 +24,15 @@ def render_footer() -> None:
                 </div>
             </div>
             <p class="ss-footer-desc">
-                An AI content integrity platform built to separate thoughtful,
-                human-level clarity from low-effort synthetic noise.
+                An editorial workspace that separates thoughtful, human-level
+                clarity from low-effort synthetic noise — with real ML analysis
+                and explainable slop scoring.
             </p>
             """
         )
 
     with nav_col:
-        render_html('<div class="ss-footer-col-title">Platform</div>')
+        render_html('<div class="ss-footer-col-title">Navigate</div>')
         with st.container(key="ss_footer_links"):
             if st.button("Home", key="footer_home", type="secondary"):
                 navigate_to("Home")
@@ -40,16 +41,17 @@ def render_footer() -> None:
             if st.button("About", key="footer_about", type="secondary"):
                 navigate_to("About")
 
-    with status_col:
+    with info_col:
         render_html(
             """
-            <div class="ss-footer-col-title">Build Status</div>
+            <div class="ss-footer-col-title">Analysis</div>
             <span class="ss-pill ss-pill-cyan" style="margin-bottom: 0.65rem;">
-                ● Frontend Preview
+                AI Likelihood Estimate
             </span>
             <p class="ss-footer-desc">
-                UI architecture is complete. Machine learning detection models
-                will connect in the next phase — no simulated scores are shown.
+                Saved TF-IDF + Linear SVM model classifies text authorship.
+                Slop Score measures repetition, filler, structure, and vocabulary
+                diversity — independent of authorship.
             </p>
             """
         )
