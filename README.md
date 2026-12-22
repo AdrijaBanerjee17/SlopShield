@@ -232,7 +232,7 @@ Both serialised with `joblib`.
 
 - `load_artifacts()` — load vectorizer + best model (cached in memory)
 - `preprocess_text(text)` — whitespace-normalisation matching training
-- `predict(text)` — returns `Prediction(label, label_name, confidence, ai_probability, model)`; raises `ValueError` on empty/blank input
+- `predict(text)` — returns `Prediction(label, label_name, confidence, ai_score, model)`; `ai_score` is an uncalibrated estimate (sigmoid-squashed LinearSVC decision margin), not a calibrated probability; raises `ValueError` on empty/blank input
 - `predict_batch(texts)` — batch inference; empty entries yield `None`
 
 Verified behaviours: model loading from disk, single-text inference, empty-input handling (raises/returns gracefully), and long/repetitive-text inference.
@@ -417,7 +417,8 @@ These flags are displayed in the UI as reliability notices so results are never 
 - **Answer-only signal:** The model classifies the answer text alone; the source question is used only for leakage-safe splitting, not as input.
 - **Not a plagiarism detector:** This estimates likelihood of AI generation, not originality or factual correctness.
 - **Binary only:** Produces human vs. AI label, not a multi-way "slop vs. quality" score.
-- **Uncalibrated scores:** The LinearSVC model has no `predict_proba`; the AI score is a sigmoid-squashed decision value, presented as an estimate — not a calibrated probability.
+- **Uncalibrated scores:** The LinearSVC model has no `predict_proba`; the AI score is a sigmoid-squashed decision value, presented as an estimate — not a calibrated probability. (See `ml/predict.py` — field `ai_score`.)
+- **scikit-learn version mismatch:** the saved artefacts under `ml/models/` were serialised with scikit-learn **1.8.0**, while the runtime environment has scikit-learn **1.10.0**. Loading them emits `InconsistentVersionWarning`; the artefacts still load, predict, and evaluate correctly (test-set metrics above reproduce exactly as documented). Existing artefacts are **preserved as-is — no retraining was performed**. To remove the warning, the safe path is to retrain the identical pipeline (same TF-IDF settings, `LinearSVC` hyperparameters, question-level splits) on the committed processed data with scikit-learn 1.10.0 and re-save the artefacts — this changes the committed model bytes and may shift metrics slightly, so it requires explicit approval.
 
 ---
 

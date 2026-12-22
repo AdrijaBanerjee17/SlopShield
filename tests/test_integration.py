@@ -51,7 +51,7 @@ class TestIntegration(unittest.TestCase):
         self.assertIn("label", pred.__dataclass_fields__)
         self.assertIn("label_name", pred.__dataclass_fields__)
         self.assertIn("confidence", pred.__dataclass_fields__)
-        self.assertIn("ai_probability", pred.__dataclass_fields__)
+        self.assertIn("ai_score", pred.__dataclass_fields__)
         self.assertIn("model", pred.__dataclass_fields__)
 
         d = slop.to_dict()

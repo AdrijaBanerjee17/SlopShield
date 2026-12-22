@@ -33,8 +33,9 @@ LABEL_NAMES = {LABEL_HUMAN: "human-written", LABEL_AI: "AI-generated"}
 class Prediction:
     label: int               # 0 = human-written, 1 = AI-generated
     label_name: str
-    confidence: float        # model's confidence score for the predicted class
-    ai_probability: float    # calibrated-ish score in [0, 1] for the AI class
+    confidence: float        # confidence for the predicted class, derived from the uncalibrated AI score (below)
+    ai_score: float          # uncalibrated AI-class score in [0, 1]; sigmoid-squashed LinearSVC
+                             # decision margin — NOT a calibrated probability
     model: str               # name of the model used
 
 
@@ -73,11 +74,14 @@ def preprocess_text(text: str) -> str:
 
 
 def _ai_score(model, X) -> float:
-    """Return a score in [0, 1] for the AI class.
+    """Return an uncalibrated AI-class score in [0, 1].
 
-    LogisticRegression / MultinomialNB expose predict_proba.
-    LinearSVC exposes decision_function (unbounded), which we squash with a
-    sigmoid so callers get a consistent probability-like value.
+    LogisticRegression / MultinomialNB expose predict_proba (calibrated
+    probabilities to varying degrees). LinearSVC exposes only
+    decision_function (unbounded decision margin), which we squash with a
+    sigmoid so callers get a consistent 0-to-1 value. That value is a model
+    score, NOT a calibrated probability — it should be described as an
+    AI-authorship estimate/score, never as a probability.
     """
     if hasattr(model, "predict_proba"):
         return float(model.predict_proba(X)[:, LABEL_AI][0])
@@ -102,14 +106,14 @@ def predict(text: str,
 
     X = vectorizer.transform([cleaned])
     y_pred = int(model.predict(X)[0])
-    ai_probability = _ai_score(model, X)
-    confidence = ai_probability if y_pred == LABEL_AI else (1.0 - ai_probability)
+    ai_score = _ai_score(model, X)
+    confidence = ai_score if y_pred == LABEL_AI else (1.0 - ai_score)
 
     return Prediction(
         label=y_pred,
         label_name=LABEL_NAMES[y_pred],
         confidence=float(confidence),
-        ai_probability=float(ai_probability),
+        ai_score=float(ai_score),
         model=type(model).__name__,
     )
 
@@ -238,7 +242,7 @@ if __name__ == "__main__":
             try:
                 p = predict(s)
                 print(f"  -> {p.label_name} | confidence={p.confidence:.3f} | "
-                      f"ai_probability={p.ai_probability:.3f} | model={p.model}")
+                      f"ai_score={p.ai_score:.3f} | model={p.model}")
             except ValueError as exc:
                 print(f"  -> [handled] {exc}")
     except FileNotFoundError as exc:

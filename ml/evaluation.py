@@ -114,7 +114,8 @@ def _ai_score(model: BaseEstimator, X) -> np.ndarray:
 
     LinearSVC exposes ``decision_function`` (unbounded); we squash it with a
     sigmoid so callers get a consistent score. Models with ``predict_proba``
-    use that directly.
+    use that directly. The LinearSVC score is a sigmoid-squashed decision
+    margin — an uncalibrated estimate, NOT a calibrated probability.
     """
     if hasattr(model, "predict_proba"):
         return model.predict_proba(X)[:, LABEL_AI]

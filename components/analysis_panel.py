@@ -210,13 +210,13 @@ def render_analysis_panel(
 
     # AI Likelihood Estimate gauge
     if ai_result is not None:
-        ai_pct = round(ai_result.ai_probability * 100.0, 1)
+        ai_pct = round(ai_result.ai_score * 100.0, 1)
         desc = (
             f"Model: {escape(ai_result.model)} · "
             f"{'AI-generated' if ai_result.label == 1 else 'human-written'} authorship estimate. "
             "This is an authorship signal, not a quality verdict."
         )
-        render_html(_gauge_html(ai_pct, "AI Likelihood Estimate", desc, _ai_colour(ai_result.ai_probability), "/100 estimate"))
+        render_html(_gauge_html(ai_pct, "AI Likelihood Estimate", desc, _ai_colour(ai_result.ai_score), "/100 estimate"))
     else:
         render_html(_gauge_html(0, "AI Likelihood Estimate", "AI detection unavailable", "#cbd5e1", "N/A"))
 

@@ -35,8 +35,8 @@ class TestAIDetector(unittest.TestCase):
         self.assertIn(p.label_name, ("human-written", "AI-generated"))
         self.assertGreaterEqual(p.confidence, 0.0)
         self.assertLessEqual(p.confidence, 1.0)
-        self.assertGreaterEqual(p.ai_probability, 0.0)
-        self.assertLessEqual(p.ai_probability, 1.0)
+        self.assertGreaterEqual(p.ai_score, 0.0)
+        self.assertLessEqual(p.ai_score, 1.0)
         self.assertEqual(p.model, "LinearSVC")
 
     def test_long_text_prediction(self):

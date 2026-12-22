@@ -71,7 +71,12 @@ def load_artifacts(model_dir: Path = MODEL_DIR):
 
 
 def _ai_score(model: BaseEstimator, X) -> float:
-    """AI-class score in [0, 1] for a single sample."""
+    """Uncalibrated AI-class score in [0, 1] for a single sample.
+
+    LinearSVC exposes only ``decision_function`` (unbounded decision margin),
+    which we squash with a sigmoid. The result is a model score, NOT a
+    calibrated probability.
+    """
     if hasattr(model, "predict_proba"):
         return float(model.predict_proba(X)[:, LABEL_AI][0])
     decision = float(model.decision_function(X)[0])
