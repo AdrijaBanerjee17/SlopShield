@@ -4,12 +4,13 @@
 
 SlopShield is a modern, modular Streamlit web application designed to inspect writing quality and help distinguish thoughtful content from low-effort, repetitive AI slop.
 
-All four development stages are complete:
+All five development stages are complete:
 
 - **Stage 1 — Frontend Experience**: Unified design system, navigation, Homepage, Text Analyzer workspace, About page.
 - **Stage 2 — Dataset & ML Detection**: Genuine HC3 dataset, TF-IDF + Logistic Regression / Linear SVM / Multinomial Naive Bayes compared, best model (Linear SVM) saved with `joblib`, real evaluation metrics.
 - **Stage 3 — Slop Analysis Integration**: Independent rule-based slop analyzer, explainable Slop Score (0–100), integrated into the Text Analyzer UI alongside AI-authorship detection. AI authorship and writing quality are kept strictly separate — AI-generated text is never treated as automatically low quality.
 - **Stage 4 — Evaluation, Explainability & Reliability**: Genuine held-out test-set evaluation with per-class metrics, ROC-AUC, confusion matrix, and false-positive/false-negative analysis; model-based explainability showing which text features influence AI-authorship predictions; reliability flags for empty, short, long, and high-filler text.
+- **Stage 5 — Final Product Hardening & Release Readiness**: Application reliability testing across edge cases (empty, whitespace-only, long, Unicode, multiline input); prediction and explainability integrity verification; added automated Stage 5 reliability tests; improved explainability artifact-loading performance via in-memory caching; security and input-handling review; documentation updated.
 
 No fabricated scores or mock verdicts are generated anywhere in the application.
 
@@ -65,7 +66,7 @@ SlopShield/
 │   ├── analysis_panel.py          # AI likelihood & slop score results panel
 │   └── footer.py                  # Shared modern footer
 ├── ml/                            # Stage 2 & 3 ML code (separate from UI)
-│   ├── __init__.py
+│   ├── __init__.py                # ML package marker
 │   ├── data.py                    # HC3 loading, cleaning, leakage-safe split
 │   ├── train.py                   # Model comparison, selection, test eval, save
 │   ├── predict.py                 # Reusable inference (load_artifacts, predict)
@@ -90,7 +91,11 @@ SlopShield/
 │   ├── __init__.py
 │   ├── test_slop_analyzer.py      # 8 tests
 │   ├── test_ai_detector.py        # 5 tests
-│   └── test_integration.py        # 3 tests
+│   ├── test_integration.py        # 3 tests
+│   ├── test_explainability.py     # 6 tests
+│   ├── test_evaluation.py         # 6 tests
+│   ├── test_stage4_integration.py # 6 tests
+│   └── test_stage5_reliability.py # 23 tests (Stage 5)
 └── utils/
     ├── __init__.py
     ├── assets.py                  # Cached base64 image loader
@@ -422,12 +427,77 @@ These flags are displayed in the UI as reliability notices so results are never 
 
 ---
 
+## Stage 5 — Final Product Hardening & Release Readiness
+
+Stage 5 hardens the application for release without retraining models or
+redesigning the UI. All existing Stage 1–4 functionality is preserved.
+
+### 5.1 Application reliability
+
+The complete text-analysis workflow was verified against edge-case input:
+
+- **Empty input** — `predict()` raises `ValueError`; UI shows empty-state message.
+- **Whitespace-only input** — `predict()` raises `ValueError`; treated as empty.
+- **Short text (< 10 words)** — `reliability_flags()` returns `short_text` flag; UI shows reliability notice.
+- **Long text (> 500 words)** — `reliability_flags()` returns `long_text` flag; prediction proceeds on available text.
+- **High filler density (> 25% filler words)** — `reliability_flags()` returns `high_filler` flag; result treated as indicative.
+- **Unicode / accented characters** — prediction and explainability run without crashing.
+- **Multiline input** — handled correctly by counters and analyzers.
+- **Malformed / empty batch entries** — `predict_batch()` returns `None` for blank entries, valid results for others.
+
+All error paths are caught in the UI and rendered as graceful error boxes — no application crashes.
+
+### 5.2 Prediction and explainability integrity
+
+- Predictions use the **existing saved** `ml/models/best_model.joblib` (LinearSVC) and `vectorizer.joblib` — no retraining.
+- `ai_score` is consistently documented as an **uncalibrated estimate** (sigmoid-squashed LinearSVC decision margin), never a calibrated probability.
+- The `Prediction` dataclass field is `ai_score` (not `ai_probability`); all UI and test references updated.
+- `explain_text()` returns real `coefficient × TF-IDF value` feature contributions from the saved model, consistent with the prediction label direction.
+- Explainability artifact loading now uses in-memory caching (`ml/explainability.py`), avoiding repeated disk reads when `predict()` and `explain_text()` are called in the same analysis flow.
+
+### 5.3 Automated tests
+
+New test file `tests/test_stage5_reliability.py` (23 tests) covers:
+
+- Edge cases: empty, whitespace-only, short, long, high-filler, Unicode, multiline input.
+- `predict_batch` handling of empty entries.
+- AI score bounds ([0, 1]) and field naming (`ai_score`, not `ai_probability`).
+- Explainability consistency: score direction matches prediction label.
+- Model artifacts: loadable, no `predict_proba`, has `decision_function`, type is `LinearSVC`.
+
+Run all tests:
+
+```bash
+python -m pytest tests/ -q
+```
+
+### 5.4 Security and input handling
+
+- User-submitted text is HTML-escaped before rendering (`html.escape`) in `components/analysis_panel.py`.
+- No file uploads or user-supplied file paths are accepted — only image assets from the committed `assets/` directory are loaded via `get_image_data_uri()`.
+- No secrets, API keys, or credentials are stored in the repository.
+- No logging of user-submitted text.
+
+### 5.5 Performance
+
+- `ml/explainability.py` now caches the loaded vectorizer and model in memory, matching the pattern already used by `ml/predict.py`. This avoids re-reading `best_model.joblib` and `vectorizer.joblib` from disk on every `explain_text()` call.
+
+### 5.6 Known limitations and outstanding warnings
+
+- **scikit-learn version mismatch:** saved artefacts were serialised with scikit-learn 1.8.0; runtime has 1.10.0. Loading emits `InconsistentVersionWarning`. Artefacts are preserved as-is; no retraining performed.
+- **Single generator, single vintage:** HC3 contains ChatGPT outputs only (2022/2023 vintage).
+- **Domain scope:** English Q&A domains only; general web copy, code, and non-English text are out of distribution.
+- **Not a plagiarism detector:** estimates AI-generation likelihood, not originality or factual correctness.
+
+---
+
 ## Roadmap
 
 - [x] **Stage 1 — Frontend Experience**: Unified design system, bespoke visuals, navigation, Homepage, Text Analyzer workspace, About page, and honest empty states.
 - [x] **Stage 2 — Dataset & ML Detection**: Genuine HC3 dataset, cleaned and leakage-safe split; TF-IDF + Logistic Regression / Linear SVM / Multinomial Naive Bayes compared; best model (Linear SVM) saved with `joblib`; real metrics documented.
 - [x] **Stage 3 — Slop Analysis Integration**: Independent slop analyzer, explainable Slop Score, integrated into Text Analyzer UI; automated tests; authorship ≠ quality principle.
 - [x] **Stage 4 — Evaluation, Explainability & Reliability**: Genuine held-out test-set evaluation with per-class metrics, ROC-AUC, confusion matrix, false-positive/false-negative analysis; model-based explainability showing which text features influence AI-authorship predictions; reliability flags for empty, short, long, and high-filler text; automated tests.
+- [x] **Stage 5 — Final Product Hardening & Release Readiness**: Edge-case reliability testing (empty, whitespace-only, long, Unicode, multiline); prediction and explainability integrity verification; added 23 Stage 5 automated tests; explainability artifact-loading cached in memory; security and input-handling review; documentation updated.
 
 ---
 

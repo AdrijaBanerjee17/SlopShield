@@ -36,6 +36,16 @@ LABEL_HUMAN = 0
 LABEL_AI = 1
 
 
+class _Artifacts:
+    """Cached vectorizer + model, loaded once from disk."""
+
+    vectorizer: Optional[TfidfVectorizer] = None
+    model: Optional[BaseEstimator] = None
+
+
+_artifacts = _Artifacts()
+
+
 @dataclass
 class FeatureContribution:
     """A single feature's contribution to a text's AI-score."""
@@ -58,16 +68,17 @@ class Explanation:
 
 
 def load_artifacts(model_dir: Path = MODEL_DIR):
-    """Load the saved TF-IDF vectoriser and best model from disk."""
-    vec_path = Path(model_dir) / "vectorizer.joblib"
-    mdl_path = Path(model_dir) / "best_model.joblib"
-    if not vec_path.is_file():
-        raise FileNotFoundError(f"Vectorizer not found: {vec_path}")
-    if not mdl_path.is_file():
-        raise FileNotFoundError(f"Model not found: {mdl_path}")
-    vectorizer = joblib.load(vec_path)
-    model = joblib.load(mdl_path)
-    return vectorizer, model
+    """Load the saved TF-IDF vectoriser and best model from disk (cached)."""
+    if _artifacts.vectorizer is None or _artifacts.model is None:
+        vec_path = Path(model_dir) / "vectorizer.joblib"
+        mdl_path = Path(model_dir) / "best_model.joblib"
+        if not vec_path.is_file():
+            raise FileNotFoundError(f"Vectorizer not found: {vec_path}")
+        if not mdl_path.is_file():
+            raise FileNotFoundError(f"Model not found: {mdl_path}")
+        _artifacts.vectorizer = joblib.load(vec_path)
+        _artifacts.model = joblib.load(mdl_path)
+    return _artifacts.vectorizer, _artifacts.model
 
 
 def _ai_score(model: BaseEstimator, X) -> float:
